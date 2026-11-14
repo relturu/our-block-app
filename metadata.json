@@ -1,8 +1,0 @@
-{
-  "name": "Remix Remix Around Pittsburgh",
-  "description": "Discover local events, food favorites, interactive neighborhood map, and campus communities around Pittsburgh.",
-  "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
-}

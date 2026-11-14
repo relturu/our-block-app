@@ -1,0 +1,130 @@
+export type Category =
+  | "Music"
+  | "Food"
+  | "Arts"
+  | "Outdoors"
+  | "Sports"
+  | "Volunteering"
+  | "Technology";
+
+export type SavedGroup =
+  | "Music"
+  | "Food"
+  | "Exercise"
+  | "Arts"
+  | "Technology"
+  | "Volunteering"
+  | "Other";
+
+export type FriendStatus = "friend" | "pending" | "incoming" | "suggested";
+export type CommunityStatus = "joined" | "pending" | "available";
+export type SortOption = "default" | "distance" | "az" | "za";
+export type ContributionTag = "Tip" | "Question" | "Update" | "Photo";
+
+export interface Event {
+  id: number;
+  title: string;
+  date: string;
+  time: string;
+  location: string;
+  distance: number;
+  tags: Category[];
+  organizer: string;
+  description: string;
+  image: string;
+  friends: string[];
+  past?: boolean;
+}
+
+export interface Business {
+  id: number;
+  name: string;
+  postTitle: string;
+  category: string;
+  postDate: string;
+  registrationRequired: boolean;
+  distance: number;
+  image: string;
+  address: string;
+  description: string;
+}
+
+export interface Community {
+  id: number;
+  name: string;
+  affiliation: string;
+  description: string;
+  members: number;
+}
+
+export interface UserContribution {
+  id: string;
+  author: string;
+  authorRole: "Member" | "Manager";
+  text: string;
+  tag?: ContributionTag;
+  createdAt: string;
+  isMine?: boolean;
+}
+
+export interface CommunityPost {
+  id: string;
+  communityId: number;
+  title: string;
+  content: string;
+  publisherName: string;
+  pinned?: boolean;
+  eventRef?: {
+    date: string;
+    title: string;
+    location: string;
+    image: string;
+  };
+  reactions: number;
+  contributions: UserContribution[];
+}
+
+export interface FriendProfile {
+  id: string;
+  name: string;
+  handle: string;
+  neighborhood: string;
+  avatar: string;
+  interests: string[];
+  groupIds: number[];
+  savedEventIds: number[];
+  defaultStatus: FriendStatus;
+}
+
+export interface AppState {
+  onboarded: boolean;
+  selectedInterests: string[];
+  location: string;
+  savedEventIds: number[];
+  interestedEventIds: number[];
+  attendedEventIds: number[];
+  reminderEventIds: number[];
+  businessSavedIds: number[];
+  registeredBusinessIds: number[];
+  communityStates: Record<number, CommunityStatus>;
+  friendStates: Record<string, FriendStatus>;
+  communityPosts: CommunityPost[];
+  pushEnabled: boolean;
+  inAppEnabled: boolean;
+}
+
+export type AppAction =
+  | { type: "HYDRATE"; payload: Partial<AppState> }
+  | { type: "COMPLETE_ONBOARDING"; interests: string[]; location: string }
+  | { type: "TOGGLE_SAVED_EVENT"; id: number }
+  | { type: "TOGGLE_INTERESTED"; id: number }
+  | { type: "TOGGLE_ATTENDED"; id: number }
+  | { type: "TOGGLE_REMINDER"; id: number }
+  | { type: "TOGGLE_BUSINESS_SAVED"; id: number }
+  | { type: "TOGGLE_BUSINESS_REGISTERED"; id: number }
+  | { type: "SET_COMMUNITY_STATUS"; id: number; status: CommunityStatus }
+  | { type: "SET_FRIEND_STATUS"; id: string; status: FriendStatus }
+  | { type: "ADD_CONTRIBUTION"; postId: string; contribution: UserContribution }
+  | { type: "TOGGLE_PUSH" }
+  | { type: "TOGGLE_IN_APP" }
+  | { type: "SET_INTERESTS"; interests: string[] };

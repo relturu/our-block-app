@@ -1,0 +1,177 @@
+import React, {
+  createContext,
+  useContext,
+  useReducer,
+  useEffect,
+  useRef,
+  type ReactNode,
+} from "react";
+import type { AppState, AppAction, CommunityStatus, FriendStatus, CommunityPost } from "../types";
+import {
+  DEFAULT_SAVED_EVENT_IDS,
+  DEFAULT_BUSINESS_SAVED_IDS,
+  DEFAULT_COMMUNITY_STATES,
+  DEFAULT_ATTENDED_IDS,
+  COMMUNITY_POSTS,
+  FRIEND_PROFILES,
+} from "../data/seed";
+import { loadAllState, saveState } from "../utils/storage";
+
+function buildInitialFriendStates(): Record<string, FriendStatus> {
+  const states: Record<string, FriendStatus> = {};
+  for (const p of FRIEND_PROFILES) {
+    states[p.id] = p.defaultStatus;
+  }
+  return states;
+}
+
+const initialState: AppState = {
+  onboarded: false,
+  selectedInterests: [],
+  location: "Oakland, Pittsburgh",
+  savedEventIds: DEFAULT_SAVED_EVENT_IDS,
+  interestedEventIds: [],
+  attendedEventIds: DEFAULT_ATTENDED_IDS,
+  reminderEventIds: [],
+  businessSavedIds: DEFAULT_BUSINESS_SAVED_IDS,
+  registeredBusinessIds: [],
+  communityStates: DEFAULT_COMMUNITY_STATES,
+  friendStates: buildInitialFriendStates(),
+  communityPosts: COMMUNITY_POSTS,
+  pushEnabled: true,
+  inAppEnabled: true,
+};
+
+function toggle(arr: number[], id: number): number[] {
+  return arr.includes(id) ? arr.filter((x) => x !== id) : [...arr, id];
+}
+
+function reducer(state: AppState, action: AppAction): AppState {
+  switch (action.type) {
+    case "HYDRATE":
+      return { ...state, ...action.payload };
+
+    case "COMPLETE_ONBOARDING":
+      return {
+        ...state,
+        onboarded: true,
+        selectedInterests: action.interests,
+        location: action.location,
+      };
+
+    case "TOGGLE_SAVED_EVENT":
+      return { ...state, savedEventIds: toggle(state.savedEventIds, action.id) };
+
+    case "TOGGLE_INTERESTED":
+      return { ...state, interestedEventIds: toggle(state.interestedEventIds, action.id) };
+
+    case "TOGGLE_ATTENDED":
+      return { ...state, attendedEventIds: toggle(state.attendedEventIds, action.id) };
+
+    case "TOGGLE_REMINDER":
+      return { ...state, reminderEventIds: toggle(state.reminderEventIds, action.id) };
+
+    case "TOGGLE_BUSINESS_SAVED":
+      return { ...state, businessSavedIds: toggle(state.businessSavedIds, action.id) };
+
+    case "TOGGLE_BUSINESS_REGISTERED":
+      return { ...state, registeredBusinessIds: toggle(state.registeredBusinessIds, action.id) };
+
+    case "SET_COMMUNITY_STATUS":
+      return {
+        ...state,
+        communityStates: { ...state.communityStates, [action.id]: action.status },
+      };
+
+    case "SET_FRIEND_STATUS":
+      return {
+        ...state,
+        friendStates: { ...state.friendStates, [action.id]: action.status },
+      };
+
+    case "ADD_CONTRIBUTION": {
+      const posts = state.communityPosts.map((p: CommunityPost) =>
+        p.id === action.postId
+          ? { ...p, contributions: [...p.contributions, action.contribution] }
+          : p
+      );
+      return { ...state, communityPosts: posts };
+    }
+
+    case "TOGGLE_PUSH":
+      return { ...state, pushEnabled: !state.pushEnabled };
+
+    case "TOGGLE_IN_APP":
+      return { ...state, inAppEnabled: !state.inAppEnabled };
+
+    case "SET_INTERESTS":
+      return { ...state, selectedInterests: action.interests };
+
+    default:
+      return state;
+  }
+}
+
+interface AppContextValue {
+  state: AppState;
+  dispatch: React.Dispatch<AppAction>;
+}
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, initialState);
+  const hydrated = useRef(false);
+
+  // Hydrate from AsyncStorage on mount
+  useEffect(() => {
+    loadAllState().then((stored) => {
+      const patch: Partial<AppState> = {};
+      if (stored.onboarded !== null) patch.onboarded = stored.onboarded as boolean;
+      if (stored.interests !== null) patch.selectedInterests = stored.interests as string[];
+      if (stored.location !== null) patch.location = stored.location as string;
+      if (stored.savedEventIds !== null) patch.savedEventIds = stored.savedEventIds as number[];
+      if (stored.interestedEventIds !== null) patch.interestedEventIds = stored.interestedEventIds as number[];
+      if (stored.attendedEventIds !== null) patch.attendedEventIds = stored.attendedEventIds as number[];
+      if (stored.reminderEventIds !== null) patch.reminderEventIds = stored.reminderEventIds as number[];
+      if (stored.businessSavedIds !== null) patch.businessSavedIds = stored.businessSavedIds as number[];
+      if (stored.registeredBusinessIds !== null) patch.registeredBusinessIds = stored.registeredBusinessIds as number[];
+      if (stored.communityStates !== null) patch.communityStates = stored.communityStates as Record<number, CommunityStatus>;
+      if (stored.friendStates !== null) patch.friendStates = stored.friendStates as Record<string, FriendStatus>;
+      if (stored.communityPosts !== null) patch.communityPosts = stored.communityPosts as CommunityPost[];
+      if (stored.pushEnabled !== null) patch.pushEnabled = stored.pushEnabled as boolean;
+      if (stored.inAppEnabled !== null) patch.inAppEnabled = stored.inAppEnabled as boolean;
+      dispatch({ type: "HYDRATE", payload: patch });
+      hydrated.current = true;
+    });
+  }, []);
+
+  // Persist state changes after hydration
+  useEffect(() => {
+    if (!hydrated.current) return;
+    saveState({
+      onboarded: state.onboarded,
+      selectedInterests: state.selectedInterests,
+      location: state.location,
+      savedEventIds: state.savedEventIds,
+      interestedEventIds: state.interestedEventIds,
+      attendedEventIds: state.attendedEventIds,
+      reminderEventIds: state.reminderEventIds,
+      businessSavedIds: state.businessSavedIds,
+      registeredBusinessIds: state.registeredBusinessIds,
+      communityStates: state.communityStates as Record<number, string>,
+      friendStates: state.friendStates as Record<string, string>,
+      communityPosts: state.communityPosts,
+      pushEnabled: state.pushEnabled,
+      inAppEnabled: state.inAppEnabled,
+    });
+  }, [state]);
+
+  return <AppContext.Provider value={{ state, dispatch }}>{children}</AppContext.Provider>;
+}
+
+export function useApp(): AppContextValue {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error("useApp must be used within AppProvider");
+  return ctx;
+}
