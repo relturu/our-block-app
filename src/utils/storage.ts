@@ -14,8 +14,13 @@ const KEYS = {
   communityStates: "around-communities",
   friendStates: "around-friends",
   communityPosts: "around-community-posts",
+  likedPostIds: "around-liked-posts",
   pushEnabled: "around-push",
   inAppEnabled: "around-in-app",
+  orgName: "around-org-name",
+  orgCategory: "around-org-category",
+  orgBio: "around-org-bio",
+  orgEvents: "around-org-events",
 } as const;
 
 async function getItem<T>(key: string): Promise<T | null> {
@@ -51,8 +56,13 @@ export async function loadAllState() {
     communityStates,
     friendStates,
     communityPosts,
+    likedPostIds,
     pushEnabled,
     inAppEnabled,
+    orgName,
+    orgCategory,
+    orgBio,
+    orgEvents,
   ] = await Promise.all([
     getItem<boolean>(KEYS.onboarded),
     getItem<string>(KEYS.accountType),
@@ -67,8 +77,13 @@ export async function loadAllState() {
     getItem<Record<number, string>>(KEYS.communityStates),
     getItem<Record<string, string>>(KEYS.friendStates),
     getItem<unknown[]>(KEYS.communityPosts),
+    getItem<string[]>(KEYS.likedPostIds),
     getItem<boolean>(KEYS.pushEnabled),
     getItem<boolean>(KEYS.inAppEnabled),
+    getItem<string>(KEYS.orgName),
+    getItem<string>(KEYS.orgCategory),
+    getItem<string>(KEYS.orgBio),
+    getItem<unknown[]>(KEYS.orgEvents),
   ]);
 
   return {
@@ -85,8 +100,13 @@ export async function loadAllState() {
     communityStates,
     friendStates,
     communityPosts,
+    likedPostIds,
     pushEnabled,
     inAppEnabled,
+    orgName,
+    orgCategory,
+    orgBio,
+    orgEvents,
   };
 }
 
@@ -104,8 +124,13 @@ export async function saveState(state: {
   communityStates: Record<number, string>;
   friendStates: Record<string, string>;
   communityPosts: unknown[];
+  likedPostIds: string[];
   pushEnabled: boolean;
   inAppEnabled: boolean;
+  orgName: string;
+  orgCategory: string;
+  orgBio: string;
+  orgEvents: unknown[];
 }): Promise<void> {
   await Promise.all([
     setItem(KEYS.onboarded, state.onboarded),
@@ -121,7 +146,12 @@ export async function saveState(state: {
     setItem(KEYS.communityStates, state.communityStates),
     setItem(KEYS.friendStates, state.friendStates),
     setItem(KEYS.communityPosts, state.communityPosts),
+    setItem(KEYS.likedPostIds, state.likedPostIds),
     setItem(KEYS.pushEnabled, state.pushEnabled),
     setItem(KEYS.inAppEnabled, state.inAppEnabled),
+    setItem(KEYS.orgName, state.orgName),
+    setItem(KEYS.orgCategory, state.orgCategory),
+    setItem(KEYS.orgBio, state.orgBio),
+    setItem(KEYS.orgEvents, state.orgEvents),
   ]);
 }

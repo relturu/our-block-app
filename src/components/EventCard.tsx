@@ -13,24 +13,41 @@ interface Props {
   onSave: () => void;
   onInterested: () => void;
   activeFriends: { name: string; avatar?: string }[];
+  onEdit?: () => void;
+  onDelete?: () => void;
 }
 
-export default function EventCard({ event, saved, interested, onPress, onSave, onInterested, activeFriends }: Props) {
+export default function EventCard({ event, saved, interested, onPress, onSave, onInterested, activeFriends, onEdit, onDelete }: Props) {
   function handleShare() {
     Share.share({ message: `Check out "${event.title}" on OurBlock!` });
   }
 
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.95}>
-      {/* Image with date badge + share button */}
+      {/* Image with date badge + share button (or edit/delete for org events) */}
       <View style={styles.imageContainer}>
         <Image source={{ uri: event.image }} style={styles.image} contentFit="cover" />
         <View style={styles.dateBadge}>
           <Text style={styles.dateBadgeText}>{event.date} · {event.time}</Text>
         </View>
-        <TouchableOpacity style={styles.shareBtn} onPress={handleShare} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-          <Ionicons name="share-outline" size={18} color="#334155" />
-        </TouchableOpacity>
+        {(onEdit || onDelete) ? (
+          <View style={styles.topRightActions}>
+            {onEdit && (
+              <TouchableOpacity style={styles.iconBtn} onPress={onEdit} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Ionicons name="pencil-outline" size={16} color="#334155" />
+              </TouchableOpacity>
+            )}
+            {onDelete && (
+              <TouchableOpacity style={styles.iconBtn} onPress={onDelete} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+                <Ionicons name="trash-outline" size={16} color="#334155" />
+              </TouchableOpacity>
+            )}
+          </View>
+        ) : (
+          <TouchableOpacity style={styles.shareBtn} onPress={handleShare} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+            <Ionicons name="share-outline" size={18} color="#334155" />
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* Body */}
@@ -116,6 +133,18 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 10,
     right: 10,
+    backgroundColor: "rgba(255,255,255,0.92)",
+    borderRadius: 20,
+    padding: 8,
+  },
+  topRightActions: {
+    position: "absolute",
+    top: 10,
+    right: 10,
+    flexDirection: "row",
+    gap: 6,
+  },
+  iconBtn: {
     backgroundColor: "rgba(255,255,255,0.92)",
     borderRadius: 20,
     padding: 8,

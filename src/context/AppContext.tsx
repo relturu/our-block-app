@@ -11,15 +11,19 @@ import type {
   AppState,
   AppAction,
   AccountType,
+  OrgCategory,
   CommunityStatus,
   FriendStatus,
   CommunityPost,
+  Event,
 } from "../types";
 import {
   DEFAULT_SAVED_EVENT_IDS,
   DEFAULT_BUSINESS_SAVED_IDS,
   DEFAULT_COMMUNITY_STATES,
   DEFAULT_ATTENDED_IDS,
+  DEFAULT_INTERESTED_IDS,
+  DEFAULT_ORG_EVENTS,
   COMMUNITY_POSTS,
   FRIEND_PROFILES,
 } from "../data/seed";
@@ -39,7 +43,7 @@ const initialState: AppState = {
   selectedInterests: [],
   location: "Oakland, Pittsburgh",
   savedEventIds: DEFAULT_SAVED_EVENT_IDS,
-  interestedEventIds: [],
+  interestedEventIds: DEFAULT_INTERESTED_IDS,
   attendedEventIds: DEFAULT_ATTENDED_IDS,
   reminderEventIds: [],
   businessSavedIds: DEFAULT_BUSINESS_SAVED_IDS,
@@ -47,8 +51,13 @@ const initialState: AppState = {
   communityStates: DEFAULT_COMMUNITY_STATES,
   friendStates: buildInitialFriendStates(),
   communityPosts: COMMUNITY_POSTS,
+  likedPostIds: [],
   pushEnabled: true,
   inAppEnabled: true,
+  orgName: "",
+  orgCategory: "",
+  orgBio: "",
+  orgEvents: [],
 };
 
 function toggle(arr: number[], id: number): number[] {
@@ -69,6 +78,13 @@ function reducer(state: AppState, action: AppAction): AppState {
         location: action.location,
         pushEnabled: action.pushEnabled,
         inAppEnabled: action.inAppEnabled,
+        orgName: action.orgName ?? state.orgName,
+        orgCategory: action.orgCategory ?? state.orgCategory,
+        orgBio: action.orgBio ?? state.orgBio,
+        orgEvents:
+          action.accountType === "organization" && state.orgEvents.length === 0
+            ? DEFAULT_ORG_EVENTS
+            : state.orgEvents,
       };
 
     // Back to the seed data with onboarding not completed (like a fresh install).
@@ -105,6 +121,14 @@ function reducer(state: AppState, action: AppAction): AppState {
         friendStates: { ...state.friendStates, [action.id]: action.status },
       };
 
+    case "TOGGLE_POST_LIKE":
+      return {
+        ...state,
+        likedPostIds: state.likedPostIds.includes(action.postId)
+          ? state.likedPostIds.filter((id) => id !== action.postId)
+          : [...state.likedPostIds, action.postId],
+      };
+
     case "ADD_CONTRIBUTION": {
       const posts = state.communityPosts.map((p: CommunityPost) =>
         p.id === action.postId
@@ -122,6 +146,18 @@ function reducer(state: AppState, action: AppAction): AppState {
 
     case "SET_INTERESTS":
       return { ...state, selectedInterests: action.interests };
+
+    case "CREATE_EVENT":
+      return { ...state, orgEvents: [...state.orgEvents, action.event] };
+
+    case "UPDATE_EVENT":
+      return {
+        ...state,
+        orgEvents: state.orgEvents.map((e) => e.id === action.event.id ? action.event : e),
+      };
+
+    case "DELETE_EVENT":
+      return { ...state, orgEvents: state.orgEvents.filter((e) => e.id !== action.eventId) };
 
     default:
       return state;
@@ -159,8 +195,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (stored.communityStates !== null) patch.communityStates = stored.communityStates as Record<number, CommunityStatus>;
       if (stored.friendStates !== null) patch.friendStates = stored.friendStates as Record<string, FriendStatus>;
       if (stored.communityPosts !== null) patch.communityPosts = stored.communityPosts as CommunityPost[];
+      if (stored.likedPostIds !== null) patch.likedPostIds = stored.likedPostIds as string[];
       if (stored.pushEnabled !== null) patch.pushEnabled = stored.pushEnabled as boolean;
       if (stored.inAppEnabled !== null) patch.inAppEnabled = stored.inAppEnabled as boolean;
+      if (stored.orgName !== null) patch.orgName = stored.orgName as string;
+      if (stored.orgCategory !== null) patch.orgCategory = stored.orgCategory as OrgCategory | "";
+      if (stored.orgBio !== null) patch.orgBio = stored.orgBio as string;
+      if (stored.orgEvents !== null) patch.orgEvents = stored.orgEvents as Event[];
       dispatch({ type: "HYDRATE", payload: patch });
       hydrated.current = true;
       setIsHydrated(true);
@@ -184,8 +225,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       communityStates: state.communityStates as Record<number, string>,
       friendStates: state.friendStates as Record<string, string>,
       communityPosts: state.communityPosts,
+      likedPostIds: state.likedPostIds,
       pushEnabled: state.pushEnabled,
       inAppEnabled: state.inAppEnabled,
+      orgName: state.orgName,
+      orgCategory: state.orgCategory,
+      orgBio: state.orgBio,
+      orgEvents: state.orgEvents,
     });
   }, [state]);
 

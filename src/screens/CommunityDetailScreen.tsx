@@ -66,7 +66,7 @@ export default function CommunityDetailScreen({ route, navigation }: Props) {
       </View>
 
       <FlatList
-        data={posts}
+        data={status === "joined" ? posts : []}
         keyExtractor={(p) => p.id}
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
@@ -109,7 +109,23 @@ export default function CommunityDetailScreen({ route, navigation }: Props) {
               </Text>
             </TouchableOpacity>
 
-            {posts.length > 0 && (
+            {status === "pending" && (
+              <View style={styles.lockedBlock}>
+                <Ionicons name="lock-closed-outline" size={28} color="#94a3b8" />
+                <Text style={styles.lockedTitle}>Request pending</Text>
+                <Text style={styles.lockedSub}>You'll see posts and discussions once a group admin accepts you.</Text>
+              </View>
+            )}
+
+            {status === "available" && (
+              <View style={styles.lockedBlock}>
+                <Ionicons name="lock-closed-outline" size={28} color="#94a3b8" />
+                <Text style={styles.lockedTitle}>Members only</Text>
+                <Text style={styles.lockedSub}>Join this group to read posts and join the conversation.</Text>
+              </View>
+            )}
+
+            {status === "joined" && posts.length > 0 && (
               <Text style={styles.postsHeader}>Group Posts</Text>
             )}
           </View>
@@ -118,14 +134,18 @@ export default function CommunityDetailScreen({ route, navigation }: Props) {
           <CommunityPostCard
             post={item}
             onAddContribution={addContribution}
+            liked={state.likedPostIds.includes(item.id)}
+            onLike={() => dispatch({ type: "TOGGLE_POST_LIKE", postId: item.id })}
           />
         )}
         ListEmptyComponent={
-          <EmptyState
-            icon="chatbubbles-outline"
-            title="No posts yet"
-            subtitle="This group hasn't posted anything yet."
-          />
+          status === "joined" ? (
+            <EmptyState
+              icon="chatbubbles-outline"
+              title="No posts yet"
+              subtitle="This group hasn't posted anything yet."
+            />
+          ) : null
         }
       />
     </View>
@@ -249,5 +269,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingBottom: 24,
     paddingTop: 0,
+  },
+  lockedBlock: {
+    alignItems: "center",
+    paddingVertical: 32,
+    paddingHorizontal: 24,
+    gap: 8,
+  },
+  lockedTitle: {
+    fontSize: 15,
+    fontWeight: "700",
+    color: "#0f172a",
+    textAlign: "center",
+  },
+  lockedSub: {
+    fontSize: 13,
+    color: "#64748b",
+    textAlign: "center",
+    lineHeight: 19,
   },
 });

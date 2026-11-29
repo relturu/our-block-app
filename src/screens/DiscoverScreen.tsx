@@ -46,12 +46,17 @@ export default function DiscoverScreen({ navigation }: Props) {
   const [filters, setFilters] = useState<FilterState>({ sort: "default", maxDistance: 10, category: null });
   const [toast, setToast] = useState({ visible: false, message: "" });
 
+  const isOrg = state.accountType === "organization";
+
   function showToast(msg: string) {
     setToast({ visible: true, message: msg });
     setTimeout(() => setToast({ visible: false, message: "" }), 2500);
   }
 
+  const allEvents = useMemo(() => [...EVENTS, ...state.orgEvents], [state.orgEvents]);
+
   const activeFriendsMap = useMemo(() => {
+    if (isOrg) return {} as Record<number, { name: string; avatar: string }[]>;
     const friendIds = Object.entries(state.friendStates)
       .filter(([, s]) => s === "friend")
       .map(([id]) => id);
@@ -63,10 +68,10 @@ export default function DiscoverScreen({ navigation }: Props) {
         .map((p) => ({ name: p.name, avatar: p.avatar }));
     }
     return map;
-  }, [state.friendStates]);
+  }, [state.friendStates, isOrg]);
 
   const filteredEvents = useMemo(() => {
-    let list = EVENTS.filter((e) => !e.past);
+    let list = allEvents.filter((e) => !e.past);
     if (filters.category) list = list.filter((e) => e.tags.includes(filters.category as any));
     if (query) list = list.filter((e) => e.title.toLowerCase().includes(query.toLowerCase()) || e.location.toLowerCase().includes(query.toLowerCase()));
     list = list.filter((e) => e.distance <= filters.maxDistance);
@@ -74,7 +79,7 @@ export default function DiscoverScreen({ navigation }: Props) {
     if (filters.sort === "az") list = [...list].sort((a, b) => a.title.localeCompare(b.title));
     if (filters.sort === "za") list = [...list].sort((a, b) => b.title.localeCompare(a.title));
     return list;
-  }, [query, filters]);
+  }, [query, filters, allEvents]);
 
   const filteredBusinesses = useMemo(() => {
     let list = BUSINESSES;
@@ -144,7 +149,7 @@ export default function DiscoverScreen({ navigation }: Props) {
               event={item}
               saved={state.savedEventIds.includes(item.id)}
               interested={state.interestedEventIds.includes(item.id)}
-              activeFriends={activeFriendsMap[item.id] || []}
+              activeFriends={isOrg ? [] : (activeFriendsMap[item.id] || [])}
               onPress={() => navigation.navigate("EventDetail", { eventId: item.id })}
               onSave={() => {
                 dispatch({ type: "TOGGLE_SAVED_EVENT", id: item.id });

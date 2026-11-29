@@ -26,7 +26,7 @@ export default function EventDetailScreen({ route, navigation }: Props) {
   const [shareVisible, setShareVisible] = useState(false);
   const [toast, setToast] = useState({ visible: false, message: "" });
 
-  const event = EVENTS.find((e) => e.id === route.params.eventId);
+  const event = [...EVENTS, ...state.orgEvents].find((e) => e.id === route.params.eventId);
   if (!event) {
     return (
       <View style={styles.notFound}>
@@ -53,6 +53,12 @@ export default function EventDetailScreen({ route, navigation }: Props) {
 
   return (
     <View style={[styles.container, { paddingBottom: insets.bottom }]}>
+      {route.params.pastEvent && (
+        <View style={styles.pastBanner}>
+          <Ionicons name="time-outline" size={15} color="#92400e" />
+          <Text style={styles.pastBannerText}>This event has already taken place</Text>
+        </View>
+      )}
       <ScrollView contentContainerStyle={styles.scroll}>
         {/* Back button overlay */}
         <View style={styles.imageWrapper}>
@@ -92,7 +98,7 @@ export default function EventDetailScreen({ route, navigation }: Props) {
           <Text style={styles.descTitle}>About this event</Text>
           <Text style={styles.desc}>{event.description}</Text>
 
-          {interestedFriends.length > 0 && (
+          {state.accountType !== "organization" && interestedFriends.length > 0 && (
             <View style={styles.friendsBlock}>
               <Text style={styles.friendsTitle}>Friends interested</Text>
               <View style={styles.friendsRow}>
@@ -270,5 +276,18 @@ const styles = StyleSheet.create({
     color: "#2563eb",
     fontWeight: "500",
     flex: 1,
+  },
+  pastBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "#fef3c7",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+  },
+  pastBannerText: {
+    fontSize: 13,
+    color: "#92400e",
+    fontWeight: "500",
   },
 });

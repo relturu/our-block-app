@@ -31,6 +31,8 @@ import BusinessDetailScreen from "./src/screens/BusinessDetailScreen";
 import CommunityDetailScreen from "./src/screens/CommunityDetailScreen";
 import FriendProfileScreen from "./src/screens/FriendProfileScreen";
 import OnboardingScreen from "./src/screens/OnboardingScreen";
+import MyEventsScreen from "./src/screens/MyEventsScreen";
+import CreateEditEventScreen from "./src/screens/CreateEditEventScreen";
 
 // ─── Navigation types ────────────────────────────────────────────────────────
 
@@ -39,13 +41,15 @@ export type RootStackParamList = {
   // Tab screens
   Discover: undefined;
   Saved: undefined;
+  MyEvents: undefined;
   Communities: undefined;
   Profile: undefined;
   // Detail screens
-  EventDetail: { eventId: number };
+  EventDetail: { eventId: number; pastEvent?: boolean };
   BusinessDetail: { businessId: number };
   CommunityDetail: { communityId: number };
   FriendProfile: { friendId: string };
+  CreateEditEvent: { eventId?: number };
 };
 
 // ─── Navigators ──────────────────────────────────────────────────────────────
@@ -56,6 +60,8 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
 function TabNavigator() {
   // A fixed height would squash the home-indicator inset, so add it on top.
   const insets = useSafeAreaInsets();
+  const { state } = useApp();
+  const isOrg = state.accountType === "organization";
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -77,6 +83,7 @@ function TabNavigator() {
           const icons: Record<string, { active: keyof typeof Ionicons.glyphMap; inactive: keyof typeof Ionicons.glyphMap }> = {
             Discover: { active: "compass", inactive: "compass-outline" },
             Saved: { active: "bookmark", inactive: "bookmark-outline" },
+            MyEvents: { active: "create", inactive: "create-outline" },
             Communities: { active: "people", inactive: "people-outline" },
             Profile: { active: "person", inactive: "person-outline" },
           };
@@ -87,7 +94,11 @@ function TabNavigator() {
       })}
     >
       <Tab.Screen name="Discover" component={DiscoverScreen} />
-      <Tab.Screen name="Saved" component={SavedScreen} />
+      {isOrg ? (
+        <Tab.Screen name="MyEvents" component={MyEventsScreen} options={{ title: "My Events" }} />
+      ) : (
+        <Tab.Screen name="Saved" component={SavedScreen} />
+      )}
       <Tab.Screen name="Communities" component={CommunitiesScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
@@ -115,6 +126,7 @@ function RootNavigator() {
           <Stack.Screen name="BusinessDetail" component={BusinessDetailScreen} />
           <Stack.Screen name="CommunityDetail" component={CommunityDetailScreen} />
           <Stack.Screen name="FriendProfile" component={FriendProfileScreen} />
+          <Stack.Screen name="CreateEditEvent" component={CreateEditEventScreen} />
         </>
       )}
     </Stack.Navigator>

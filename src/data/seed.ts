@@ -404,6 +404,39 @@ export const FRIEND_PROFILES: FriendProfile[] = [
     savedEventIds: [2, 10],
     defaultStatus: "suggested",
   },
+  {
+    id: "zoe-park",
+    name: "Zoe Park",
+    handle: "@zoepark",
+    neighborhood: "Highland Park",
+    avatar: "https://i.pravatar.cc/120?img=47",
+    interests: ["Arts", "Technology", "Food"],
+    groupIds: [3, 6],
+    savedEventIds: [9, 8],
+    defaultStatus: "suggested",
+  },
+  {
+    id: "marcus-webb",
+    name: "Marcus Webb",
+    handle: "@marcuswebb",
+    neighborhood: "North Side",
+    avatar: "https://i.pravatar.cc/120?img=25",
+    interests: ["Sports", "Music", "Outdoors"],
+    groupIds: [5, 4],
+    savedEventIds: [5, 12],
+    defaultStatus: "suggested",
+  },
+  {
+    id: "aisha-johnson",
+    name: "Aisha Johnson",
+    handle: "@aishajohnson",
+    neighborhood: "Greenfield",
+    avatar: "https://i.pravatar.cc/120?img=20",
+    interests: ["Volunteering", "Technology", "Arts"],
+    groupIds: [1, 3],
+    savedEventIds: [5, 7],
+    defaultStatus: "suggested",
+  },
 ];
 
 export const COMMUNITY_POSTS: CommunityPost[] = [
@@ -560,6 +593,48 @@ export const COMMUNITY_POSTS: CommunityPost[] = [
   },
 ];
 
+export const DEFAULT_ORG_EVENTS: Event[] = [
+  {
+    id: 10001,
+    title: "Community Design Sprint",
+    date: "Jun 20",
+    time: "2:00 PM",
+    location: "Hunt Library, CMU",
+    distance: 0.3,
+    tags: ["Arts", "Technology"],
+    organizer: "Design for America — CMU",
+    description: "A focused two-hour sprint where teams tackle a real Pittsburgh civic challenge using human-centered design methods. No experience needed — just bring your curiosity.",
+    image: "https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=85",
+    friends: [],
+  },
+  {
+    id: 10002,
+    title: "User Research Open House",
+    date: "Jun 27",
+    time: "5:00 PM",
+    location: "Newell-Simon Hall 3305, CMU",
+    distance: 0.5,
+    tags: ["Technology"],
+    organizer: "Design for America — CMU",
+    description: "See findings from our semester-long study on transit accessibility in Pittsburgh. Teams present journey maps, personas, and insights, followed by open Q&A.",
+    image: "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=85",
+    friends: [],
+  },
+  {
+    id: 10003,
+    title: "Civic Design Workshop",
+    date: "Jul 11",
+    time: "10:00 AM",
+    location: "Carnegie Library, East Liberty",
+    distance: 2.4,
+    tags: ["Volunteering", "Arts"],
+    organizer: "Design for America — CMU",
+    description: "Co-design session with East Liberty community partners. We'll prototype solutions for neighborhood wayfinding and local business visibility.",
+    image: "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=900&q=85",
+    friends: [],
+  },
+];
+
 export const DEFAULT_SAVED_EVENT_IDS = [1, 11, 2, 3, 12, 4];
 export const DEFAULT_BUSINESS_SAVED_IDS = [1, 2];
 export const DEFAULT_COMMUNITY_STATES: Record<number, import("../types").CommunityStatus> = {
@@ -570,4 +645,5 @@ export const DEFAULT_COMMUNITY_STATES: Record<number, import("../types").Communi
   5: "available",
   6: "available",
 };
-export const DEFAULT_ATTENDED_IDS = [6];
+export const DEFAULT_ATTENDED_IDS = [1, 3, 5, 6];
+export const DEFAULT_INTERESTED_IDS = [7, 9, 10];

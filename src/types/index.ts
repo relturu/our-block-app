@@ -97,8 +97,8 @@ export interface FriendProfile {
   defaultStatus: FriendStatus;
 }
 
-// "organization" is shown in onboarding but not selectable yet (in beta).
 export type AccountType = "individual" | "organization";
+export type OrgCategory = "Club" | "Business" | "Nonprofit" | "University" | "Government" | "Other";
 
 export interface AppState {
   onboarded: boolean;
@@ -114,8 +114,13 @@ export interface AppState {
   communityStates: Record<number, CommunityStatus>;
   friendStates: Record<string, FriendStatus>;
   communityPosts: CommunityPost[];
+  likedPostIds: string[];
   pushEnabled: boolean;
   inAppEnabled: boolean;
+  orgName: string;
+  orgCategory: OrgCategory | "";
+  orgBio: string;
+  orgEvents: Event[];
 }
 
 export type AppAction =
@@ -127,6 +132,9 @@ export type AppAction =
       location: string;
       pushEnabled: boolean;
       inAppEnabled: boolean;
+      orgName?: string;
+      orgCategory?: OrgCategory | "";
+      orgBio?: string;
     }
   | { type: "RESET_ALL" }
   | { type: "TOGGLE_SAVED_EVENT"; id: number }
@@ -138,6 +146,10 @@ export type AppAction =
   | { type: "SET_COMMUNITY_STATUS"; id: number; status: CommunityStatus }
   | { type: "SET_FRIEND_STATUS"; id: string; status: FriendStatus }
   | { type: "ADD_CONTRIBUTION"; postId: string; contribution: UserContribution }
+  | { type: "TOGGLE_POST_LIKE"; postId: string }
   | { type: "TOGGLE_PUSH" }
   | { type: "TOGGLE_IN_APP" }
-  | { type: "SET_INTERESTS"; interests: string[] };
+  | { type: "SET_INTERESTS"; interests: string[] }
+  | { type: "CREATE_EVENT"; event: Event }
+  | { type: "UPDATE_EVENT"; event: Event }
+  | { type: "DELETE_EVENT"; eventId: number };

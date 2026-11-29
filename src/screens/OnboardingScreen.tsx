@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   Switch,
+  TextInput,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -16,10 +17,13 @@ import {
   toLocation,
   neighborhoodOf,
 } from "../constants/onboarding";
-import type { AccountType } from "../types";
+import type { AccountType, OrgCategory } from "../types";
 
-const STEPS = ["welcome", "account", "interests", "neighborhood", "notifications"] as const;
-type Step = (typeof STEPS)[number];
+const INDIVIDUAL_STEPS = ["welcome", "account", "interests", "neighborhood", "notifications"] as const;
+const ORG_STEPS = ["welcome", "account", "orgName", "orgCategory", "orgBio", "notifications"] as const;
+type Step = (typeof INDIVIDUAL_STEPS)[number] | (typeof ORG_STEPS)[number];
+
+const ORG_CATEGORIES: OrgCategory[] = ["Club", "Business", "Nonprofit", "University", "Government", "Other"];
 
 const BLUE = "#2563eb";
 
@@ -33,13 +37,19 @@ export default function OnboardingScreen() {
   const [neighborhood, setNeighborhood] = useState(neighborhoodOf(state.location));
   const [pushEnabled, setPushEnabled] = useState(state.pushEnabled);
   const [inAppEnabled, setInAppEnabled] = useState(state.inAppEnabled);
+  const [orgName, setOrgName] = useState("");
+  const [orgCategory, setOrgCategory] = useState<OrgCategory | "">("");
+  const [orgBio, setOrgBio] = useState("");
 
+  const STEPS = accountType === "organization" ? ORG_STEPS : INDIVIDUAL_STEPS;
   const step: Step = STEPS[stepIndex];
   const isLast = stepIndex === STEPS.length - 1;
 
   const canContinue =
     step === "interests" ? interests.length > 0 :
     step === "neighborhood" ? NEIGHBORHOODS.includes(neighborhood) :
+    step === "orgName" ? orgName.trim().length > 0 :
+    step === "orgCategory" ? orgCategory !== "" :
     true;
 
   function toggleInterest(interest: string) {
@@ -61,6 +71,9 @@ export default function OnboardingScreen() {
       location: toLocation(neighborhood),
       pushEnabled,
       inAppEnabled,
+      orgName,
+      orgCategory,
+      orgBio,
     });
   }
 
@@ -78,7 +91,7 @@ export default function OnboardingScreen() {
             <Ionicons name="chevron-back" size={22} color="#334155" />
           </TouchableOpacity>
           <View style={styles.progress}>
-            {STEPS.slice(1).map((s, i) => (
+            {(STEPS as readonly string[]).slice(1).map((s, i) => (
               <View
                 key={s}
                 style={[styles.progressSeg, i < stepIndex && styles.progressSegActive]}
@@ -121,9 +134,8 @@ export default function OnboardingScreen() {
               icon="business-outline"
               title="Organization"
               description="Host events and promote your business, club, or nonprofit."
-              selected={false}
-              disabled
-              badge="In beta · Coming soon"
+              selected={accountType === "organization"}
+              onPress={() => setAccountType("organization")}
             />
           </>
         )}
@@ -176,6 +188,60 @@ export default function OnboardingScreen() {
                 );
               })}
             </View>
+          </>
+        )}
+
+        {step === "orgName" && (
+          <>
+            <Text style={styles.title}>What's your organization called?</Text>
+            <Text style={styles.sub}>This name will appear on events you create.</Text>
+            <TextInput
+              style={styles.textField}
+              placeholder="Organization name"
+              placeholderTextColor="#94a3b8"
+              value={orgName}
+              onChangeText={setOrgName}
+              autoFocus
+            />
+          </>
+        )}
+
+        {step === "orgCategory" && (
+          <>
+            <Text style={styles.title}>What type of organization?</Text>
+            <Text style={styles.sub}>Pick the category that best describes you.</Text>
+            <View style={styles.chips}>
+              {ORG_CATEGORIES.map((cat) => {
+                const active = orgCategory === cat;
+                return (
+                  <TouchableOpacity
+                    key={cat}
+                    style={[styles.chip, active && styles.chipActive]}
+                    onPress={() => setOrgCategory(cat)}
+                    accessibilityState={{ selected: active }}
+                  >
+                    {active && <Ionicons name="checkmark" size={14} color="#fff" />}
+                    <Text style={[styles.chipText, active && styles.chipTextActive]}>{cat}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </>
+        )}
+
+        {step === "orgBio" && (
+          <>
+            <Text style={styles.title}>Tell neighbors about you</Text>
+            <Text style={styles.sub}>A short bio that appears on your profile. Optional.</Text>
+            <TextInput
+              style={[styles.textField, styles.textArea]}
+              placeholder="e.g. We're a neighborhood music collective hosting shows in Oakland…"
+              placeholderTextColor="#94a3b8"
+              value={orgBio}
+              onChangeText={setOrgBio}
+              multiline
+              numberOfLines={4}
+            />
           </>
         )}
 
@@ -500,6 +566,21 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "600",
     color: "#0f172a",
+  },
+  // Org text inputs
+  textField: {
+    borderWidth: 1,
+    borderColor: "#e2e8f0",
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    fontSize: 15,
+    color: "#0f172a",
+    backgroundColor: "#fff",
+  },
+  textArea: {
+    minHeight: 100,
+    textAlignVertical: "top",
   },
   // Footer button
   footer: {

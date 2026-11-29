@@ -6,6 +6,8 @@ import type { CommunityPost, UserContribution } from "../types";
 interface Props {
   post: CommunityPost;
   onAddContribution: (postId: string, contribution: UserContribution) => void;
+  liked: boolean;
+  onLike: () => void;
 }
 
 const TAG_COLORS: Record<string, { bg: string; text: string }> = {
@@ -15,7 +17,7 @@ const TAG_COLORS: Record<string, { bg: string; text: string }> = {
   Photo: { bg: "#fce7f3", text: "#9d174d" },
 };
 
-export default function CommunityPostCard({ post, onAddContribution }: Props) {
+export default function CommunityPostCard({ post, onAddContribution, liked, onLike }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [replyText, setReplyText] = useState("");
 
@@ -58,10 +60,16 @@ export default function CommunityPostCard({ post, onAddContribution }: Props) {
       )}
 
       <View style={styles.footer}>
-        <View style={styles.reactions}>
-          <Ionicons name="heart-outline" size={15} color="#64748b" />
-          <Text style={styles.reactionsText}>{post.reactions}</Text>
-        </View>
+        <TouchableOpacity style={styles.reactions} onPress={onLike}>
+          <Ionicons
+            name={liked ? "heart" : "heart-outline"}
+            size={15}
+            color={liked ? "#e11d48" : "#64748b"}
+          />
+          <Text style={[styles.reactionsText, liked && styles.reactionsLiked]}>
+            {post.reactions + (liked ? 1 : 0)}
+          </Text>
+        </TouchableOpacity>
         <TouchableOpacity onPress={() => setExpanded((e) => !e)}>
           <Text style={styles.showMore}>
             {expanded ? "Show less" : `${post.contributions.length} replies`}
@@ -187,6 +195,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     color: "#64748b",
     fontWeight: "500",
+  },
+  reactionsLiked: {
+    color: "#e11d48",
   },
   showMore: {
     fontSize: 13,

@@ -25,6 +25,7 @@ type SubTab = "groups" | "friends";
 export default function CommunitiesScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const { state, dispatch } = useApp();
+  const isOrg = state.accountType === "organization";
   const [subTab, setSubTab] = useState<SubTab>("groups");
   const [query, setQuery] = useState("");
 
@@ -68,33 +69,35 @@ export default function CommunitiesScreen({ navigation }: Props) {
         <Text style={styles.headerTitle}>Communities</Text>
       </View>
 
-      <View style={styles.tabs}>
-        <TouchableOpacity
-          style={[styles.tabBtn, subTab === "groups" && styles.activeTabBtn]}
-          onPress={() => setSubTab("groups")}
-        >
-          <Text style={[styles.tabTxt, subTab === "groups" && styles.activeTabTxt]}>Groups</Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tabBtn, subTab === "friends" && styles.activeTabBtn]}
-          onPress={() => setSubTab("friends")}
-        >
-          <Text style={[styles.tabTxt, subTab === "friends" && styles.activeTabTxt]}>Friends</Text>
-        </TouchableOpacity>
-      </View>
+      {!isOrg && (
+        <View style={styles.tabs}>
+          <TouchableOpacity
+            style={[styles.tabBtn, subTab === "groups" && styles.activeTabBtn]}
+            onPress={() => setSubTab("groups")}
+          >
+            <Text style={[styles.tabTxt, subTab === "groups" && styles.activeTabTxt]}>Groups</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.tabBtn, subTab === "friends" && styles.activeTabBtn]}
+            onPress={() => setSubTab("friends")}
+          >
+            <Text style={[styles.tabTxt, subTab === "friends" && styles.activeTabTxt]}>Friends</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <View style={styles.searchContainer}>
         <Ionicons name="search-outline" size={16} color="#94a3b8" />
         <TextInput
           style={styles.searchInput}
-          placeholder={subTab === "groups" ? "Search groups…" : "Search friends…"}
+          placeholder={subTab === "groups" || isOrg ? "Search groups…" : "Search friends…"}
           placeholderTextColor="#94a3b8"
           value={query}
           onChangeText={setQuery}
         />
       </View>
 
-      {subTab === "groups" ? (
+      {subTab === "groups" || isOrg ? (
         <FlatList
           data={filteredCommunities}
           keyExtractor={(c) => String(c.id)}
