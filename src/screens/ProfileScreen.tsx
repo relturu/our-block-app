@@ -5,8 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  Alert,
-  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
@@ -14,9 +12,9 @@ import { Ionicons } from "@expo/vector-icons";
 import { useApp } from "../context/AppContext";
 import { EVENTS } from "../data/seed";
 import NotificationsSheet from "../components/NotificationsSheet";
+import BottomSheet from "../components/BottomSheet";
 import { INTERESTS as ALL_INTERESTS } from "../constants/onboarding";
 
-const RESET_TITLE = "Restart onboarding?";
 const RESET_MESSAGE =
   "This resets the app to its starting sample data: saved events, groups, friends, and settings. You'll go through onboarding again.";
 
@@ -24,6 +22,7 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const { state, dispatch } = useApp();
   const [notifVisible, setNotifVisible] = useState(false);
+  const [confirmResetVisible, setConfirmResetVisible] = useState(false);
 
   const joinedGroupCount = Object.values(state.communityStates).filter((s) => s === "joined").length;
   const totalSaved = state.savedEventIds.length + state.businessSavedIds.length;
@@ -40,16 +39,8 @@ export default function ProfileScreen() {
   }
 
   function restartOnboarding() {
-    const reset = () => dispatch({ type: "RESET_ALL" });
-    // Alert.alert has no button support on web, so use the browser's confirm.
-    if (Platform.OS === "web") {
-      if (window.confirm(`${RESET_TITLE}\n\n${RESET_MESSAGE}`)) reset();
-      return;
-    }
-    Alert.alert(RESET_TITLE, RESET_MESSAGE, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Restart", style: "destructive", onPress: reset },
-    ]);
+    setConfirmResetVisible(false);
+    dispatch({ type: "RESET_ALL" });
   }
 
   return (
@@ -162,13 +153,28 @@ export default function ProfileScreen() {
             <Text style={styles.settingLabel}>Notifications</Text>
             <Ionicons name="chevron-forward" size={16} color="#94a3b8" style={styles.settingChevron} />
           </TouchableOpacity>
-          <TouchableOpacity style={styles.settingRow} onPress={restartOnboarding}>
+          <TouchableOpacity style={styles.settingRow} onPress={() => setConfirmResetVisible(true)}>
             <Ionicons name="refresh-outline" size={18} color="#334155" />
             <Text style={styles.settingLabel}>Restart Onboarding</Text>
             <Ionicons name="chevron-forward" size={16} color="#94a3b8" style={styles.settingChevron} />
           </TouchableOpacity>
         </View>
       </ScrollView>
+
+      {/* In-app confirm (a browser dialog would appear outside the phone frame on web). */}
+      <BottomSheet
+        visible={confirmResetVisible}
+        onClose={() => setConfirmResetVisible(false)}
+        title="Restart onboarding?"
+      >
+        <Text style={styles.confirmText}>{RESET_MESSAGE}</Text>
+        <TouchableOpacity style={styles.confirmDanger} onPress={restartOnboarding}>
+          <Text style={styles.confirmDangerText}>Restart</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.confirmCancel} onPress={() => setConfirmResetVisible(false)}>
+          <Text style={styles.confirmCancelText}>Cancel</Text>
+        </TouchableOpacity>
+      </BottomSheet>
 
       <NotificationsSheet
         visible={notifVisible}
@@ -183,6 +189,35 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  confirmText: {
+    fontSize: 14,
+    lineHeight: 20,
+    color: "#475569",
+    marginTop: 8,
+    marginBottom: 20,
+  },
+  confirmDanger: {
+    backgroundColor: "#dc2626",
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: "center",
+  },
+  confirmDangerText: {
+    color: "#fff",
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  confirmCancel: {
+    borderRadius: 12,
+    paddingVertical: 14,
+    alignItems: "center",
+    marginTop: 8,
+  },
+  confirmCancelText: {
+    color: "#334155",
+    fontSize: 15,
+    fontWeight: "600",
+  },
   container: {
     flex: 1,
     backgroundColor: "#f7f8fa",

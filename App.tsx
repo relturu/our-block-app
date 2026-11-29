@@ -12,6 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 
 import { AppProvider, useApp } from "./src/context/AppContext";
+import { OverlayHostProvider } from "./src/components/OverlayHost";
 import {
   MAX_APP_WIDTH,
   MAX_APP_HEIGHT,
@@ -125,10 +126,13 @@ function RootNavigator() {
 function AppContent() {
   return (
     <AppProvider>
-      <NavigationContainer>
-        <StatusBar style="dark" />
-        <RootNavigator />
-      </NavigationContainer>
+      {/* Web: pop-ups render into this layer so they stay inside the app screen. */}
+      <OverlayHostProvider>
+        <NavigationContainer>
+          <StatusBar style="dark" />
+          <RootNavigator />
+        </NavigationContainer>
+      </OverlayHostProvider>
     </AppProvider>
   );
 }
