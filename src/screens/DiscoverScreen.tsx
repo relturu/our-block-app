@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useApp } from "../context/AppContext";
+import { neighborhoodOf } from "../constants/onboarding";
 import { EVENTS, BUSINESSES, FRIEND_PROFILES } from "../data/seed";
 import EventCard from "../components/EventCard";
 import BusinessCard from "../components/BusinessCard";
@@ -88,7 +89,7 @@ export default function DiscoverScreen({ navigation }: Props) {
         <View>
           <Text style={styles.headerTitle}>OurBlock</Text>
           <Text style={styles.headerSub}>
-            <Ionicons name="location-outline" size={12} color="#64748b" /> Oakland
+            <Ionicons name="location-outline" size={12} color="#64748b" /> {neighborhoodOf(state.location)}
           </Text>
         </View>
         <TouchableOpacity

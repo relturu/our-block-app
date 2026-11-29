@@ -5,6 +5,8 @@ import {
   StyleSheet,
   ScrollView,
   TouchableOpacity,
+  Alert,
+  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Image } from "expo-image";
@@ -12,10 +14,11 @@ import { Ionicons } from "@expo/vector-icons";
 import { useApp } from "../context/AppContext";
 import { EVENTS } from "../data/seed";
 import NotificationsSheet from "../components/NotificationsSheet";
+import { INTERESTS as ALL_INTERESTS } from "../constants/onboarding";
 
-const ALL_INTERESTS = [
-  "Music", "Food", "Arts", "Outdoors", "Sports", "Volunteering", "Technology",
-];
+const RESET_TITLE = "Restart onboarding?";
+const RESET_MESSAGE =
+  "This resets the app to its starting sample data: saved events, groups, friends, and settings. You'll go through onboarding again.";
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
@@ -37,7 +40,16 @@ export default function ProfileScreen() {
   }
 
   function restartOnboarding() {
-    dispatch({ type: "HYDRATE", payload: { onboarded: false } });
+    const reset = () => dispatch({ type: "RESET_ALL" });
+    // Alert.alert has no button support on web, so use the browser's confirm.
+    if (Platform.OS === "web") {
+      if (window.confirm(`${RESET_TITLE}\n\n${RESET_MESSAGE}`)) reset();
+      return;
+    }
+    Alert.alert(RESET_TITLE, RESET_MESSAGE, [
+      { text: "Cancel", style: "cancel" },
+      { text: "Restart", style: "destructive", onPress: reset },
+    ]);
   }
 
   return (

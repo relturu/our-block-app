@@ -96,8 +96,12 @@ export interface FriendProfile {
   defaultStatus: FriendStatus;
 }
 
+// "organization" is shown in onboarding but not selectable yet (in beta).
+export type AccountType = "individual" | "organization";
+
 export interface AppState {
   onboarded: boolean;
+  accountType: AccountType;
   selectedInterests: string[];
   location: string;
   savedEventIds: number[];
@@ -115,7 +119,15 @@ export interface AppState {
 
 export type AppAction =
   | { type: "HYDRATE"; payload: Partial<AppState> }
-  | { type: "COMPLETE_ONBOARDING"; interests: string[]; location: string }
+  | {
+      type: "COMPLETE_ONBOARDING";
+      accountType: AccountType;
+      interests: string[];
+      location: string;
+      pushEnabled: boolean;
+      inAppEnabled: boolean;
+    }
+  | { type: "RESET_ALL" }
   | { type: "TOGGLE_SAVED_EVENT"; id: number }
   | { type: "TOGGLE_INTERESTED"; id: number }
   | { type: "TOGGLE_ATTENDED"; id: number }

@@ -110,6 +110,7 @@ User action → dispatch(action) → reducer → new state
 | Key | Type | Description |
 |---|---|---|
 | `around-onboarded` | `boolean` | Whether onboarding was completed |
+| `around-account-type` | `"individual" \| "organization"` | Account type chosen in onboarding (organization is in beta, not selectable yet) |
 | `around-interests` | `string[]` | User's selected interest categories |
 | `around-location` | `string` | User's display location |
 | `around-saved` | `number[]` | Saved event IDs |

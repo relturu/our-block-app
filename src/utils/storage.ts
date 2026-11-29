@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 const KEYS = {
   onboarded: "around-onboarded",
+  accountType: "around-account-type",
   interests: "around-interests",
   location: "around-location",
   savedEventIds: "around-saved",
@@ -38,6 +39,7 @@ async function setItem<T>(key: string, value: T): Promise<void> {
 export async function loadAllState() {
   const [
     onboarded,
+    accountType,
     interests,
     location,
     savedEventIds,
@@ -53,6 +55,7 @@ export async function loadAllState() {
     inAppEnabled,
   ] = await Promise.all([
     getItem<boolean>(KEYS.onboarded),
+    getItem<string>(KEYS.accountType),
     getItem<string[]>(KEYS.interests),
     getItem<string>(KEYS.location),
     getItem<number[]>(KEYS.savedEventIds),
@@ -70,6 +73,7 @@ export async function loadAllState() {
 
   return {
     onboarded,
+    accountType,
     interests,
     location,
     savedEventIds,
@@ -88,6 +92,7 @@ export async function loadAllState() {
 
 export async function saveState(state: {
   onboarded: boolean;
+  accountType: string;
   selectedInterests: string[];
   location: string;
   savedEventIds: number[];
@@ -104,6 +109,7 @@ export async function saveState(state: {
 }): Promise<void> {
   await Promise.all([
     setItem(KEYS.onboarded, state.onboarded),
+    setItem(KEYS.accountType, state.accountType),
     setItem(KEYS.interests, state.selectedInterests),
     setItem(KEYS.location, state.location),
     setItem(KEYS.savedEventIds, state.savedEventIds),

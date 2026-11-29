@@ -11,7 +11,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 
-import { AppProvider } from "./src/context/AppContext";
+import { AppProvider, useApp } from "./src/context/AppContext";
 import {
   MAX_APP_WIDTH,
   MAX_APP_HEIGHT,
@@ -29,10 +29,12 @@ import EventDetailScreen from "./src/screens/EventDetailScreen";
 import BusinessDetailScreen from "./src/screens/BusinessDetailScreen";
 import CommunityDetailScreen from "./src/screens/CommunityDetailScreen";
 import FriendProfileScreen from "./src/screens/FriendProfileScreen";
+import OnboardingScreen from "./src/screens/OnboardingScreen";
 
 // ─── Navigation types ────────────────────────────────────────────────────────
 
 export type RootStackParamList = {
+  Onboarding: undefined;
   // Tab screens
   Discover: undefined;
   Saved: undefined;
@@ -94,13 +96,26 @@ function TabNavigator() {
 // ─── Root Stack ──────────────────────────────────────────────────────────────
 
 function RootNavigator() {
+  const { state, isHydrated } = useApp();
+
+  // Wait for saved state so returning users don't see onboarding flash by.
+  if (!isHydrated) return <View style={{ flex: 1, backgroundColor: "#fff" }} />;
+
+  // Until onboarding is completed (first launch, or after "Restart
+  // Onboarding" on Profile) only the onboarding flow is available.
   return (
     <Stack.Navigator screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="Discover" component={TabNavigator} />
-      <Stack.Screen name="EventDetail" component={EventDetailScreen} />
-      <Stack.Screen name="BusinessDetail" component={BusinessDetailScreen} />
-      <Stack.Screen name="CommunityDetail" component={CommunityDetailScreen} />
-      <Stack.Screen name="FriendProfile" component={FriendProfileScreen} />
+      {!state.onboarded ? (
+        <Stack.Screen name="Onboarding" component={OnboardingScreen} />
+      ) : (
+        <>
+          <Stack.Screen name="Discover" component={TabNavigator} />
+          <Stack.Screen name="EventDetail" component={EventDetailScreen} />
+          <Stack.Screen name="BusinessDetail" component={BusinessDetailScreen} />
+          <Stack.Screen name="CommunityDetail" component={CommunityDetailScreen} />
+          <Stack.Screen name="FriendProfile" component={FriendProfileScreen} />
+        </>
+      )}
     </Stack.Navigator>
   );
 }
