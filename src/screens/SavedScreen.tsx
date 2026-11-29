@@ -95,7 +95,10 @@ export default function SavedScreen({ navigation }: Props) {
           subtitle="Bookmark events from the Discover tab to build your collection."
         />
       ) : viewMode === "grouped" ? (
+        // Distinct keys force a fresh FlatList on toggle; FlatList throws if
+        // numColumns changes on a mounted instance (1 → 2), blanking the app.
         <FlatList
+          key="grouped"
           data={Object.entries(grouped) as [SavedGroup, Event[]][]}
           keyExtractor={([group]) => group}
           contentContainerStyle={styles.listContent}
@@ -110,6 +113,7 @@ export default function SavedScreen({ navigation }: Props) {
         />
       ) : (
         <FlatList
+          key="grid"
           data={savedEvents}
           keyExtractor={(e) => String(e.id)}
           numColumns={2}
