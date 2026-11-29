@@ -5,7 +5,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useApp } from "../context/AppContext";
 import { EVENTS } from "../data/seed";
 import SavedGroupCard from "../components/SavedGroupCard";
-import SavedGridItem from "../components/SavedGridItem";
+import SavedGridItem, { GRID_INSET, GRID_GAP, SCREEN_PADDING } from "../components/SavedGridItem";
 import EmptyState from "../components/EmptyState";
 import type { Event, SavedGroup } from "../types";
 import type { RootStackParamList } from "../../App";
@@ -95,7 +95,10 @@ export default function SavedScreen({ navigation }: Props) {
           subtitle="Bookmark events from the Discover tab to build your collection."
         />
       ) : viewMode === "grouped" ? (
+        // Distinct keys force a fresh FlatList on toggle; FlatList throws if
+        // numColumns changes on a mounted instance (1 → 2), blanking the app.
         <FlatList
+          key="grouped"
           data={Object.entries(grouped) as [SavedGroup, Event[]][]}
           keyExtractor={([group]) => group}
           contentContainerStyle={styles.listContent}
@@ -110,6 +113,7 @@ export default function SavedScreen({ navigation }: Props) {
         />
       ) : (
         <FlatList
+          key="grid"
           data={savedEvents}
           keyExtractor={(e) => String(e.id)}
           numColumns={2}
@@ -178,10 +182,11 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   listContent: {
-    padding: 16,
+    padding: SCREEN_PADDING,
   },
+  // Same inset and gap as SavedGroupCard's grid so tiles line up in both views.
   gridRow: {
-    justifyContent: "space-between",
-    marginBottom: 12,
+    paddingHorizontal: GRID_INSET,
+    columnGap: GRID_GAP,
   },
 });

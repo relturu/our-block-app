@@ -4,9 +4,17 @@ import React, {
   useReducer,
   useEffect,
   useRef,
+  useState,
   type ReactNode,
 } from "react";
-import type { AppState, AppAction, CommunityStatus, FriendStatus, CommunityPost } from "../types";
+import type {
+  AppState,
+  AppAction,
+  AccountType,
+  CommunityStatus,
+  FriendStatus,
+  CommunityPost,
+} from "../types";
 import {
   DEFAULT_SAVED_EVENT_IDS,
   DEFAULT_BUSINESS_SAVED_IDS,
@@ -27,6 +35,7 @@ function buildInitialFriendStates(): Record<string, FriendStatus> {
 
 const initialState: AppState = {
   onboarded: false,
+  accountType: "individual",
   selectedInterests: [],
   location: "Oakland, Pittsburgh",
   savedEventIds: DEFAULT_SAVED_EVENT_IDS,
@@ -55,9 +64,16 @@ function reducer(state: AppState, action: AppAction): AppState {
       return {
         ...state,
         onboarded: true,
+        accountType: action.accountType,
         selectedInterests: action.interests,
         location: action.location,
+        pushEnabled: action.pushEnabled,
+        inAppEnabled: action.inAppEnabled,
       };
+
+    // Back to the seed data with onboarding not completed (like a fresh install).
+    case "RESET_ALL":
+      return initialState;
 
     case "TOGGLE_SAVED_EVENT":
       return { ...state, savedEventIds: toggle(state.savedEventIds, action.id) };
@@ -115,6 +131,8 @@ function reducer(state: AppState, action: AppAction): AppState {
 interface AppContextValue {
   state: AppState;
   dispatch: React.Dispatch<AppAction>;
+  /** False until saved state has loaded; avoids flashing onboarding on launch. */
+  isHydrated: boolean;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -122,12 +140,14 @@ const AppContext = createContext<AppContextValue | null>(null);
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, initialState);
   const hydrated = useRef(false);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   // Hydrate from AsyncStorage on mount
   useEffect(() => {
     loadAllState().then((stored) => {
       const patch: Partial<AppState> = {};
       if (stored.onboarded !== null) patch.onboarded = stored.onboarded as boolean;
+      if (stored.accountType !== null) patch.accountType = stored.accountType as AccountType;
       if (stored.interests !== null) patch.selectedInterests = stored.interests as string[];
       if (stored.location !== null) patch.location = stored.location as string;
       if (stored.savedEventIds !== null) patch.savedEventIds = stored.savedEventIds as number[];
@@ -143,6 +163,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (stored.inAppEnabled !== null) patch.inAppEnabled = stored.inAppEnabled as boolean;
       dispatch({ type: "HYDRATE", payload: patch });
       hydrated.current = true;
+      setIsHydrated(true);
     });
   }, []);
 
@@ -151,6 +172,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (!hydrated.current) return;
     saveState({
       onboarded: state.onboarded,
+      accountType: state.accountType,
       selectedInterests: state.selectedInterests,
       location: state.location,
       savedEventIds: state.savedEventIds,
@@ -167,7 +189,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     });
   }, [state]);
 
-  return <AppContext.Provider value={{ state, dispatch }}>{children}</AppContext.Provider>;
+  return (
+    <AppContext.Provider value={{ state, dispatch, isHydrated }}>{children}</AppContext.Provider>
+  );
 }
 
 export function useApp(): AppContextValue {

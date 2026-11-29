@@ -14,7 +14,7 @@ interface Props {
 
 export default function ShareSheet({ visible, onClose, title, friends, onShareToFriend }: Props) {
   async function shareExternal() {
-    await Share.share({ message: `Check out "${title}" on Around Pittsburgh!` });
+    await Share.share({ message: `Check out "${title}" on OurBlock!` });
     onClose();
   }
 

@@ -15,6 +15,18 @@ const photos = {
   wine: "https://images.unsplash.com/photo-1665623100767-76cacec99ce8?auto=format&fit=crop&w=900&q=85",
   frickTrail: "https://images.unsplash.com/photo-1591268245679-cb25f3116aa8?auto=format&fit=crop&w=900&q=85",
   hikeOne: "https://images.unsplash.com/photo-1613560137150-5c20f1fb0fbc?auto=format&fit=crop&w=600&q=85",
+  // Each event and group has its own photo.
+  jazz: "https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?auto=format&fit=crop&w=900&q=85",
+  sunsetYoga: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=900&q=85",
+  painting: "https://images.unsplash.com/photo-1536924940846-227afb31e2a5?auto=format&fit=crop&w=900&q=85",
+  kingfisher: "https://images.unsplash.com/photo-1444464666168-49d633b86797?auto=format&fit=crop&w=900&q=85",
+  market: "https://images.unsplash.com/photo-1488459716781-31db52582fe9?auto=format&fit=crop&w=900&q=85",
+  hikers: "https://images.unsplash.com/photo-1551632811-561732d1e306?auto=format&fit=crop&w=900&q=85",
+  foodSpread: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=900&q=85",
+  techTeam: "https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=900&q=85",
+  runners: "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?auto=format&fit=crop&w=900&q=85",
+  groupRide: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=900&q=85",
+  brushes: "https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=900&q=85",
   hikeTwo: "https://images.unsplash.com/photo-1669833416441-8369a843c849?auto=format&fit=crop&w=600&q=85",
 };
 
@@ -42,7 +54,7 @@ export const EVENTS: Event[] = [
     tags: ["Food", "Arts"],
     organizer: "Made in PGH",
     description: "Shop local makers, discover neighborhood restaurants, and enjoy an open-air evening with live music.",
-    image: photos.food,
+    image: photos.market,
     friends: ["Priya"],
   },
   {
@@ -55,7 +67,7 @@ export const EVENTS: Event[] = [
     tags: ["Outdoors", "Sports"],
     organizer: "CMU Wellness",
     description: "A restorative, all-levels outdoor yoga session overlooking the city. Bring a mat and water.",
-    image: photos.city,
+    image: photos.sunsetYoga,
     friends: ["Jon"],
   },
   {
@@ -134,7 +146,7 @@ export const EVENTS: Event[] = [
     tags: ["Arts", "Food"],
     organizer: "LVP Collective",
     description: "Gallery openings, sidewalk performances, and special menus along Butler Street.",
-    image: photos.city,
+    image: photos.painting,
     friends: [],
   },
   {
@@ -147,7 +159,7 @@ export const EVENTS: Event[] = [
     tags: ["Outdoors"],
     organizer: "Bird Lab PGH",
     description: "A relaxed guided walk for new and experienced birders. Loaner binoculars are available.",
-    image: photos.bridge,
+    image: photos.kingfisher,
     friends: ["Jon"],
   },
   {
@@ -160,7 +172,7 @@ export const EVENTS: Event[] = [
     tags: ["Music", "Arts"],
     organizer: "PGH Jazz Collective",
     description: "Live brass & vinyl sets in a brick loft with local mocktails and listening booths.",
-    image: photos.concert,
+    image: photos.jazz,
     friends: ["Maya", "Jon"],
   },
   {
@@ -248,6 +260,7 @@ export const COMMUNITIES: Community[] = [
     affiliation: "Carnegie Mellon University",
     description: "Weekend hikes, climbing trips, and outdoor skills for every experience level.",
     members: 642,
+    image: photos.hikers,
   },
   {
     id: 2,
@@ -255,6 +268,7 @@ export const COMMUNITIES: Community[] = [
     affiliation: "Greater Pittsburgh",
     description: "Share hidden gems, new openings, and the best bites around the city.",
     members: 1240,
+    image: photos.foodSpread,
   },
   {
     id: 3,
@@ -262,6 +276,7 @@ export const COMMUNITIES: Community[] = [
     affiliation: "Swartz Center",
     description: "Builders using technology to make Pittsburgh stronger and more equitable.",
     members: 318,
+    image: photos.techTeam,
   },
   {
     id: 4,
@@ -269,6 +284,7 @@ export const COMMUNITIES: Community[] = [
     affiliation: "Shadyside · Squirrel Hill",
     description: "Casual 5K neighborhood runs through Schenley and Frick Park followed by espresso and pastries at local cafes.",
     members: 485,
+    image: photos.runners,
   },
   {
     id: 5,
@@ -276,6 +292,7 @@ export const COMMUNITIES: Community[] = [
     affiliation: "Pittsburgh Bike Community",
     description: "Social trail rides along the Eliza Furnace, Three Rivers Heritage, and Montour trails.",
     members: 519,
+    image: photos.groupRide,
   },
   {
     id: 6,
@@ -283,6 +300,7 @@ export const COMMUNITIES: Community[] = [
     affiliation: "Lawrenceville · Penn Ave",
     description: "Gallery hops, printmaking nights, open studios, and First Fridays along Penn Avenue.",
     members: 384,
+    image: photos.brushes,
   },
 ];
 

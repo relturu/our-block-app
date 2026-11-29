@@ -1,4 +1,4 @@
-# Around Pittsburgh — Data Types Reference
+# OurBlock — Data Types Reference
 
 All types live in `src/types/index.ts`. All seed data lives in `src/data/seed.ts`.
 
@@ -127,6 +127,7 @@ interface Community {
   affiliation: string; // University, neighborhood, or org
   description: string; // 1–2 sentences
   members: number;     // Total member count (static in prototype)
+  image: string;       // Banner / thumbnail photo URL
 }
 ```
 

@@ -1,8 +1,8 @@
-# Around Pittsburgh — Architecture
+# OurBlock — Architecture
 
 ## Product Overview
 
-**Around Pittsburgh** is a React Native mobile app for discovering community events and local happenings near Oakland / CMU. It targets **community members** who want to find events, save them, track groups, and connect with friends.
+**OurBlock** is a React Native mobile app for discovering community events and local happenings near Oakland / CMU. It targets **community members** who want to find events, save them, track groups, and connect with friends.
 
 This app is a **sample-data prototype** designed for Expo Go — no native build required.
 
@@ -110,6 +110,7 @@ User action → dispatch(action) → reducer → new state
 | Key | Type | Description |
 |---|---|---|
 | `around-onboarded` | `boolean` | Whether onboarding was completed |
+| `around-account-type` | `"individual" \| "organization"` | Account type chosen in onboarding (organization is in beta, not selectable yet) |
 | `around-interests` | `string[]` | User's selected interest categories |
 | `around-location` | `string` | User's display location |
 | `around-saved` | `number[]` | Saved event IDs |

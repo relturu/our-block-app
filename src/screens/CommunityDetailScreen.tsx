@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import { useApp } from "../context/AppContext";
 import { COMMUNITIES, FRIEND_PROFILES } from "../data/seed";
@@ -70,9 +71,7 @@ export default function CommunityDetailScreen({ route, navigation }: Props) {
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
           <View style={styles.hero}>
-            <View style={styles.heroIcon}>
-              <Ionicons name="people" size={28} color="#2563eb" />
-            </View>
+            <Image source={{ uri: community.image }} style={styles.heroBanner} contentFit="cover" />
             <Text style={styles.heroName}>{community.name}</Text>
             <Text style={styles.heroAffiliation}>{community.affiliation}</Text>
             <Text style={styles.heroDesc}>{community.description}</Text>
@@ -170,14 +169,14 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#f1f5f9",
   },
-  heroIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
+  // Full-width group photo across the top of the hero card.
+  heroBanner: {
+    alignSelf: "stretch",
+    height: 150,
+    marginTop: -20,
+    marginHorizontal: -20,
+    marginBottom: 16,
     backgroundColor: "#eff6ff",
-    alignItems: "center",
-    justifyContent: "center",
-    marginBottom: 12,
   },
   heroName: {
     fontSize: 20,

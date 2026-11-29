@@ -1,4 +1,4 @@
-# Around Pittsburgh — Components Reference
+# OurBlock — Components Reference
 
 All shared components live in `src/components/`. Screens live in `src/screens/`.
 

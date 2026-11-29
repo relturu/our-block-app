@@ -17,7 +17,7 @@ interface Props {
 
 export default function EventCard({ event, saved, interested, onPress, onSave, onInterested, activeFriends }: Props) {
   function handleShare() {
-    Share.share({ message: `Check out "${event.title}" on Around Pittsburgh!` });
+    Share.share({ message: `Check out "${event.title}" on OurBlock!` });
   }
 
   return (
