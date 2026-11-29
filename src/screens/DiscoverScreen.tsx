@@ -86,7 +86,7 @@ export default function DiscoverScreen({ navigation }: Props) {
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.headerTitle}>Around Pittsburgh</Text>
+          <Text style={styles.headerTitle}>OurBlock</Text>
           <Text style={styles.headerSub}>
             <Ionicons name="location-outline" size={12} color="#64748b" /> Oakland
           </Text>

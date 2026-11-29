@@ -1,12 +1,12 @@
-# Around Pittsburgh — Engineering & Export Handoff
+# OurBlock — Engineering & Export Handoff
 
-Welcome! This document explains how **Around Pittsburgh** is structured, how to run it locally after downloading/exporting the codebase, how sample data and state stay consistent across views, and what to harden before shipping to production.
+Welcome! This document explains how **OurBlock** is structured, how to run it locally after downloading/exporting the codebase, how sample data and state stay consistent across views, and what to harden before shipping to production.
 
 ---
 
 ## 1. Product Overview
 
-**Around Pittsburgh** is a mobile-first web app for discovering campus and neighborhood happenings around Pittsburgh (centered near Oakland / CMU), featuring two switchable account modes:
+**OurBlock** is a mobile-first web app for discovering campus and neighborhood happenings around Pittsburgh (centered near Oakland / CMU), featuring two switchable account modes:
 
 1. **Community Member (`regular`)**
    - **Discover (`Events & Activities` / `Food & Local`):** List view + interactive `Mapbox GL` map (`List` / `Map` toggle), category/date/sort/distance filtering (0–10 mi, default 3 mi), bookmarking, sharing to friends, and RSVP/interest tracking.

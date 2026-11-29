@@ -1,4 +1,4 @@
-# Around Pittsburgh — Data Types Reference
+# OurBlock — Data Types Reference
 
 All types live in `src/types/index.ts`. All seed data lives in `src/data/seed.ts`.
 

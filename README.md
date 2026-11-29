@@ -1,4 +1,4 @@
-# Around Pittsburgh
+# OurBlock
 
 A React Native mobile app for discovering community events and local happenings near Oakland / CMU. Built with Expo Go — no custom native build required.
 
@@ -6,7 +6,7 @@ A React Native mobile app for discovering community events and local happenings 
 
 ## What It Does
 
-Around Pittsburgh lets community members explore what's happening around them, save things they care about, and stay connected with friends and local groups.
+OurBlock lets community members explore what's happening around them, save things they care about, and stay connected with friends and local groups.
 
 **Discover** — Browse upcoming events (concerts, yoga, hackathons, trail cleanups) and Food & Local venue nights (open mics, jazz sets, holiday workshops). Filter by category, distance, and sort order. Bookmark anything to save it.
 

@@ -1,8 +1,8 @@
-# Around Pittsburgh — Architecture
+# OurBlock — Architecture
 
 ## Product Overview
 
-**Around Pittsburgh** is a React Native mobile app for discovering community events and local happenings near Oakland / CMU. It targets **community members** who want to find events, save them, track groups, and connect with friends.
+**OurBlock** is a React Native mobile app for discovering community events and local happenings near Oakland / CMU. It targets **community members** who want to find events, save them, track groups, and connect with friends.
 
 This app is a **sample-data prototype** designed for Expo Go — no native build required.
 
