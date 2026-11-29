@@ -1,14 +1,24 @@
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet, Platform } from "react-native";
+import { View, StyleSheet, Platform, useWindowDimensions } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
-import { SafeAreaProvider } from "react-native-safe-area-context";
+import {
+  SafeAreaProvider,
+  SafeAreaInsetsContext,
+  useSafeAreaInsets,
+} from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 
 import { AppProvider } from "./src/context/AppContext";
-import { MAX_APP_WIDTH, MAX_APP_HEIGHT } from "./src/constants/layout";
+import {
+  MAX_APP_WIDTH,
+  MAX_APP_HEIGHT,
+  WEB_FRAME_INSETS,
+  WEB_FRAME_MARGIN,
+  WEB_FRAME_MIN_WINDOW_WIDTH,
+} from "./src/constants/layout";
 
 // Screens
 import DiscoverScreen from "./src/screens/DiscoverScreen";
@@ -41,6 +51,8 @@ const Tab = createBottomTabNavigator<RootStackParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 function TabNavigator() {
+  // A fixed height would squash the home-indicator inset, so add it on top.
+  const insets = useSafeAreaInsets();
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -51,8 +63,8 @@ function TabNavigator() {
           backgroundColor: "#fff",
           borderTopColor: "#e2e8f0",
           borderTopWidth: 1,
-          height: 60,
-          paddingBottom: 8,
+          height: 60 + insets.bottom,
+          paddingBottom: 8 + insets.bottom,
         },
         tabBarLabelStyle: {
           fontSize: 11,
@@ -95,23 +107,49 @@ function RootNavigator() {
 
 // ─── App root ────────────────────────────────────────────────────────────────
 
+function AppContent() {
+  return (
+    <AppProvider>
+      <NavigationContainer>
+        <StatusBar style="dark" />
+        <RootNavigator />
+      </NavigationContainer>
+    </AppProvider>
+  );
+}
+
 export default function App() {
-  const app = (
-    <SafeAreaProvider>
-      <AppProvider>
-        <NavigationContainer>
-          <StatusBar style="dark" />
-          <RootNavigator />
-        </NavigationContainer>
-      </AppProvider>
-    </SafeAreaProvider>
+  const window = useWindowDimensions();
+  const framed = Platform.OS === "web" && window.width >= WEB_FRAME_MIN_WINDOW_WIDTH;
+
+  // Native, or a phone-sized browser: render full screen with real insets.
+  if (!framed) {
+    return (
+      <SafeAreaProvider>
+        <AppContent />
+      </SafeAreaProvider>
+    );
+  }
+
+  // Desktop web: render an iPhone 17-sized screen, scaled down to fit the
+  // window, with simulated status-bar / home-indicator insets.
+  const scale = Math.min(
+    1,
+    (window.height - WEB_FRAME_MARGIN * 2) / MAX_APP_HEIGHT,
+    (window.width - WEB_FRAME_MARGIN * 2) / MAX_APP_WIDTH
   );
 
-  // On web, center the app in a phone-width frame instead of stretching it.
-  if (Platform.OS !== "web") return app;
   return (
     <View style={webStyles.backdrop}>
-      <View style={webStyles.phone}>{app}</View>
+      <View style={{ width: MAX_APP_WIDTH * scale, height: MAX_APP_HEIGHT * scale }}>
+        <View style={[webStyles.phone, { transform: [{ scale }] }]}>
+          <SafeAreaProvider>
+            <SafeAreaInsetsContext.Provider value={WEB_FRAME_INSETS}>
+              <AppContent />
+            </SafeAreaInsetsContext.Provider>
+          </SafeAreaProvider>
+        </View>
+      </View>
     </View>
   );
 }
@@ -122,15 +160,15 @@ const webStyles = StyleSheet.create({
     backgroundColor: "#e2e8f0",
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
   },
   phone: {
-    width: "100%",
-    height: "100%",
-    maxWidth: MAX_APP_WIDTH,
-    maxHeight: MAX_APP_HEIGHT,
+    width: MAX_APP_WIDTH,
+    height: MAX_APP_HEIGHT,
+    transformOrigin: "top left",
     backgroundColor: "#fff",
-    borderRadius: 24,
+    borderRadius: 44,
     overflow: "hidden",
-    boxShadow: "0 0 24px rgba(15, 23, 42, 0.15)",
+    boxShadow: "0 8px 32px rgba(15, 23, 42, 0.18)",
   },
 });
