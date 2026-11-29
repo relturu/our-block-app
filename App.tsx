@@ -8,7 +8,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 
 import { AppProvider } from "./src/context/AppContext";
-import { MAX_APP_WIDTH } from "./src/constants/layout";
+import { MAX_APP_WIDTH, MAX_APP_HEIGHT } from "./src/constants/layout";
 
 // Screens
 import DiscoverScreen from "./src/screens/DiscoverScreen";
@@ -121,12 +121,15 @@ const webStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#e2e8f0",
     alignItems: "center",
+    justifyContent: "center",
   },
   phone: {
-    flex: 1,
     width: "100%",
+    height: "100%",
     maxWidth: MAX_APP_WIDTH,
+    maxHeight: MAX_APP_HEIGHT,
     backgroundColor: "#fff",
+    borderRadius: 24,
     overflow: "hidden",
     boxShadow: "0 0 24px rgba(15, 23, 42, 0.15)",
   },
