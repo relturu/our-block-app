@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import type { Event } from "../types";
-import SavedGridItem from "./SavedGridItem";
+import SavedGridItem, { GRID_PADDING, GRID_GAP } from "./SavedGridItem";
 
 interface Props {
   groupName: string;
@@ -87,8 +87,7 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    padding: 12,
-    gap: 12,
-    justifyContent: "space-between",
+    padding: GRID_PADDING,
+    columnGap: GRID_GAP,
   },
 });

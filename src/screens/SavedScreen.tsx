@@ -5,7 +5,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useApp } from "../context/AppContext";
 import { EVENTS } from "../data/seed";
 import SavedGroupCard from "../components/SavedGroupCard";
-import SavedGridItem from "../components/SavedGridItem";
+import SavedGridItem, { GRID_INSET, GRID_GAP, SCREEN_PADDING } from "../components/SavedGridItem";
 import EmptyState from "../components/EmptyState";
 import type { Event, SavedGroup } from "../types";
 import type { RootStackParamList } from "../../App";
@@ -182,10 +182,11 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   listContent: {
-    padding: 16,
+    padding: SCREEN_PADDING,
   },
+  // Same inset and gap as SavedGroupCard's grid so tiles line up in both views.
   gridRow: {
-    justifyContent: "space-between",
-    marginBottom: 12,
+    paddingHorizontal: GRID_INSET,
+    columnGap: GRID_GAP,
   },
 });
