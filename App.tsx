@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
+import { View, Text, TouchableOpacity, StyleSheet, Platform } from "react-native";
 import { NavigationContainer } from "@react-navigation/native";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
@@ -8,6 +8,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { StatusBar } from "expo-status-bar";
 
 import { AppProvider } from "./src/context/AppContext";
+import { MAX_APP_WIDTH, MAX_APP_HEIGHT } from "./src/constants/layout";
 
 // Screens
 import DiscoverScreen from "./src/screens/DiscoverScreen";
@@ -95,7 +96,7 @@ function RootNavigator() {
 // ─── App root ────────────────────────────────────────────────────────────────
 
 export default function App() {
-  return (
+  const app = (
     <SafeAreaProvider>
       <AppProvider>
         <NavigationContainer>
@@ -105,4 +106,31 @@ export default function App() {
       </AppProvider>
     </SafeAreaProvider>
   );
+
+  // On web, center the app in a phone-width frame instead of stretching it.
+  if (Platform.OS !== "web") return app;
+  return (
+    <View style={webStyles.backdrop}>
+      <View style={webStyles.phone}>{app}</View>
+    </View>
+  );
 }
+
+const webStyles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: "#e2e8f0",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  phone: {
+    width: "100%",
+    height: "100%",
+    maxWidth: MAX_APP_WIDTH,
+    maxHeight: MAX_APP_HEIGHT,
+    backgroundColor: "#fff",
+    borderRadius: 24,
+    overflow: "hidden",
+    boxShadow: "0 0 24px rgba(15, 23, 42, 0.15)",
+  },
+});

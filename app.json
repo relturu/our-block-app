@@ -7,11 +7,6 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
-    "splash": {
-      "image": "./assets/icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#2563eb"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.ourblock.app"
@@ -28,7 +23,17 @@
     },
     "plugins": [
       "expo-image",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "resizeMode": "contain",
+          "backgroundColor": "#2563eb",
+          "imageWidth": 200
+        }
+      ]
     ]
   }
 }

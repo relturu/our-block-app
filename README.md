@@ -78,13 +78,18 @@ our-block-app/
 ### Install & Start
 
 ```bash
-npm install --legacy-peer-deps
+nvm use            # uses Node 24 from .nvmrc
+npm install
 npx expo start
 ```
 
-Scan the QR code in your terminal with:
+**Phone:** scan the QR code in your terminal with:
 - **iOS** — Camera app
 - **Android** — Expo Go app
+
+Your phone must be on the same Wi‑Fi as your computer. If it can't connect, run `npx expo start --tunnel`.
+
+**Web:** press `w` in the running terminal, or run `npm run web` (opens http://localhost:8081).
 
 ### Resetting State
 

@@ -3,8 +3,10 @@ import { View, Text, TouchableOpacity, StyleSheet, Dimensions } from "react-nati
 import { Image } from "expo-image";
 import { Ionicons } from "@expo/vector-icons";
 import type { Event } from "../types";
+import { MAX_APP_WIDTH } from "../constants/layout";
 
-const { width } = Dimensions.get("window");
+// On web the app is rendered inside a phone-width frame, so cap the width.
+const width = Math.min(Dimensions.get("window").width, MAX_APP_WIDTH);
 const ITEM_SIZE = (width - 48) / 2;
 
 interface Props {
