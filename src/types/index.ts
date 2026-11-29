@@ -55,6 +55,7 @@ export interface Community {
   affiliation: string;
   description: string;
   members: number;
+  image: string; // banner / thumbnail photo URL
 }
 
 export interface UserContribution {

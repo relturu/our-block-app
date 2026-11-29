@@ -127,6 +127,7 @@ interface Community {
   affiliation: string; // University, neighborhood, or org
   description: string; // 1–2 sentences
   members: number;     // Total member count (static in prototype)
+  image: string;       // Banner / thumbnail photo URL
 }
 ```
 

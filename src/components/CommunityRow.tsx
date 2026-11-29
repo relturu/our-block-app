@@ -1,6 +1,6 @@
 import React from "react";
 import { View, Text, TouchableOpacity, StyleSheet } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import type { Community, CommunityStatus } from "../types";
 
 interface Props {
@@ -14,9 +14,7 @@ interface Props {
 export default function CommunityRow({ community, status, onPress, onJoin, onLeave }: Props) {
   return (
     <TouchableOpacity style={styles.row} onPress={onPress} activeOpacity={0.85}>
-      <View style={styles.avatar}>
-        <Ionicons name="people-outline" size={22} color="#2563eb" />
-      </View>
+      <Image source={{ uri: community.image }} style={styles.avatar} contentFit="cover" />
       <View style={styles.info}>
         <Text style={styles.name} numberOfLines={1}>{community.name}</Text>
         <Text style={styles.affiliation} numberOfLines={1}>{community.affiliation}</Text>
@@ -54,12 +52,10 @@ const styles = StyleSheet.create({
     borderBottomColor: "#f1f5f9",
   },
   avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 48,
+    height: 48,
+    borderRadius: 12,
     backgroundColor: "#eff6ff",
-    alignItems: "center",
-    justifyContent: "center",
     marginRight: 12,
   },
   info: {
