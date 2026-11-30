@@ -16,6 +16,7 @@ import { EVENTS } from "../data/seed";
 import NotificationsSheet from "../components/NotificationsSheet";
 import BottomSheet from "../components/BottomSheet";
 import { INTERESTS as ALL_INTERESTS } from "../constants/onboarding";
+import { getOrganizationId } from "../utils/organizations";
 import type { RootStackParamList } from "../../App";
 
 const RESET_MESSAGE =
@@ -32,8 +33,14 @@ export default function ProfileScreen() {
   const joinedGroupCount = Object.values(state.communityStates).filter((s) => s === "joined").length;
   const totalSaved = state.savedEventIds.length + state.businessSavedIds.length;
 
-  const attendedEvents = EVENTS.filter((e) => state.attendedEventIds.includes(e.id));
-  const interestedEvents = EVENTS.filter((e) => state.interestedEventIds.includes(e.id));
+  const allEvents = [...EVENTS, ...state.orgEvents];
+  const attendedEvents = allEvents.filter((e) => state.attendedEventIds.includes(e.id));
+  const interestedEvents = allEvents.filter((e) => state.interestedEventIds.includes(e.id));
+  const profileCollections = isOrg
+    ? state.orgCollections.filter(
+        (collection) => collection.organizationId === getOrganizationId(state.orgName)
+      )
+    : state.orgCollections;
 
   function toggleInterest(interest: string) {
     const current = state.selectedInterests;
@@ -179,6 +186,53 @@ export default function ProfileScreen() {
             )}
           </>
         )}
+
+        <View style={styles.section}>
+          <View style={styles.collectionSectionHeader}>
+            <View style={styles.collectionTitleRow}>
+              <Ionicons name="albums-outline" size={16} color="#2563eb" />
+              <Text style={[styles.sectionTitle, styles.collectionSectionTitle]}>
+                Collections
+              </Text>
+            </View>
+            {isOrg && (
+              <TouchableOpacity
+                onPress={() => navigation.navigate("OrganizationCollections")}
+                accessibilityRole="button"
+                accessibilityLabel="Manage organization collections"
+              >
+                <Text style={styles.manageCollections}>Manage</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+          <Text style={styles.collectionDescription}>
+            Public event lists curated by {state.orgName || "local organizations"}.
+          </Text>
+          {profileCollections.length > 0 ? profileCollections.map((collection) => (
+            <TouchableOpacity
+              key={collection.id}
+              style={styles.collectionRow}
+              onPress={() => navigation.navigate("CollectionDetail", { collectionId: collection.id })}
+              accessibilityRole="button"
+              accessibilityLabel={`Open collection ${collection.title}`}
+            >
+              <View style={styles.collectionIcon}>
+                <Ionicons name="albums-outline" size={18} color="#2563eb" />
+              </View>
+              <View style={styles.eventRowInfo}>
+                <Text style={styles.eventRowTitle} numberOfLines={1}>{collection.title}</Text>
+                <Text style={styles.eventRowMeta} numberOfLines={1}>
+                  {state.orgName || "Organization"} · {collection.eventIds.length} events
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color="#94a3b8" />
+            </TouchableOpacity>
+          )) : (
+            <Text style={styles.noCollections}>
+              {isOrg ? "Create a collection to share your event recommendations." : "No public collections yet."}
+            </Text>
+          )}
+        </View>
 
         {/* Settings */}
         <View style={styles.section}>
@@ -381,6 +435,53 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 6,
     marginBottom: 12,
+  },
+  collectionSectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 8,
+  },
+  collectionTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  collectionSectionTitle: {
+    marginBottom: 0,
+  },
+  manageCollections: {
+    color: "#2563eb",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  collectionDescription: {
+    color: "#64748b",
+    fontSize: 12,
+    lineHeight: 17,
+    marginBottom: 8,
+  },
+  collectionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingVertical: 10,
+    gap: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#f1f5f9",
+  },
+  collectionIcon: {
+    width: 42,
+    height: 42,
+    borderRadius: 10,
+    backgroundColor: "#eff6ff",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  noCollections: {
+    color: "#64748b",
+    fontSize: 13,
+    lineHeight: 19,
+    paddingVertical: 8,
   },
   eventRow: {
     flexDirection: "row",

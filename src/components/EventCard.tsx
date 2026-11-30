@@ -10,14 +10,28 @@ interface Props {
   saved: boolean;
   interested: boolean;
   onPress: () => void;
-  onSave: () => void;
-  onInterested: () => void;
+  onSave?: () => void;
+  onInterested?: () => void;
   activeFriends: { name: string; avatar?: string }[];
   onEdit?: () => void;
   onDelete?: () => void;
+  onAddToCollection?: () => void;
+  onRemoveFromCollection?: () => void;
 }
 
-export default function EventCard({ event, saved, interested, onPress, onSave, onInterested, activeFriends, onEdit, onDelete }: Props) {
+export default function EventCard({
+  event,
+  saved,
+  interested,
+  onPress,
+  onSave,
+  onInterested,
+  activeFriends,
+  onEdit,
+  onDelete,
+  onAddToCollection,
+  onRemoveFromCollection,
+}: Props) {
   function handleShare() {
     Share.share({ message: `Check out "${event.title}" on OurBlock!` });
   }
@@ -83,16 +97,40 @@ export default function EventCard({ event, saved, interested, onPress, onSave, o
 
         {/* Bottom action row */}
         <View style={styles.actions}>
-          <TouchableOpacity style={[styles.interestedPill, interested && styles.interestedPillActive]} onPress={onInterested}>
-            <Ionicons name={interested ? "heart" : "heart-outline"} size={15} color={interested ? "#e11d48" : "#64748b"} />
-            <Text style={[styles.interestedTxt, interested && styles.interestedTxtActive]}>
-              Interested
-            </Text>
-          </TouchableOpacity>
+          {onAddToCollection ? (
+            <TouchableOpacity
+              style={styles.collectionAction}
+              onPress={onAddToCollection}
+              accessibilityRole="button"
+              accessibilityLabel={`Add ${event.title} to a collection`}
+            >
+              <Ionicons name="albums-outline" size={16} color="#2563eb" />
+              <Text style={styles.collectionActionText}>Add to Collection</Text>
+            </TouchableOpacity>
+          ) : onRemoveFromCollection ? (
+            <TouchableOpacity
+              style={styles.collectionAction}
+              onPress={onRemoveFromCollection}
+              accessibilityRole="button"
+              accessibilityLabel={`Remove ${event.title} from this collection`}
+            >
+              <Ionicons name="remove-circle-outline" size={16} color="#dc2626" />
+              <Text style={styles.removeCollectionActionText}>Remove from Collection</Text>
+            </TouchableOpacity>
+          ) : (
+            <>
+              <TouchableOpacity style={[styles.interestedPill, interested && styles.interestedPillActive]} onPress={onInterested}>
+                <Ionicons name={interested ? "heart" : "heart-outline"} size={15} color={interested ? "#e11d48" : "#64748b"} />
+                <Text style={[styles.interestedTxt, interested && styles.interestedTxtActive]}>
+                  Interested
+                </Text>
+              </TouchableOpacity>
 
-          <TouchableOpacity style={[styles.saveCircle, saved && styles.saveCircleActive]} onPress={onSave}>
-            <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={18} color={saved ? "#fff" : "#64748b"} />
-          </TouchableOpacity>
+              <TouchableOpacity style={[styles.saveCircle, saved && styles.saveCircleActive]} onPress={onSave}>
+                <Ionicons name={saved ? "bookmark" : "bookmark-outline"} size={18} color={saved ? "#fff" : "#64748b"} />
+              </TouchableOpacity>
+            </>
+          )}
         </View>
       </View>
     </TouchableOpacity>
@@ -217,6 +255,25 @@ const styles = StyleSheet.create({
     paddingTop: 10,
     borderTopWidth: 1,
     borderTopColor: "#f1f5f9",
+  },
+  collectionAction: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    minHeight: 36,
+    paddingHorizontal: 12,
+    borderRadius: 18,
+    backgroundColor: "#eff6ff",
+  },
+  collectionActionText: {
+    color: "#2563eb",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  removeCollectionActionText: {
+    color: "#dc2626",
+    fontSize: 13,
+    fontWeight: "700",
   },
   interestedPill: {
     flexDirection: "row",

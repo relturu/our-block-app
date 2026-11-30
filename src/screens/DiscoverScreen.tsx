@@ -14,6 +14,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useApp } from "../context/AppContext";
 import { neighborhoodOf } from "../constants/onboarding";
 import { EVENTS, BUSINESSES, FRIEND_PROFILES } from "../data/seed";
+import AddToCollectionSheet from "../components/AddToCollectionSheet";
 import EventCard from "../components/EventCard";
 import BusinessCard from "../components/BusinessCard";
 import FilterSheet from "../components/FilterSheet";
@@ -45,6 +46,7 @@ export default function DiscoverScreen({ navigation }: Props) {
   const [filterVisible, setFilterVisible] = useState(false);
   const [filters, setFilters] = useState<FilterState>({ sort: "default", maxDistance: 10, category: null });
   const [toast, setToast] = useState({ visible: false, message: "" });
+  const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
 
   const isOrg = state.accountType === "organization";
 
@@ -151,6 +153,7 @@ export default function DiscoverScreen({ navigation }: Props) {
               interested={state.interestedEventIds.includes(item.id)}
               activeFriends={isOrg ? [] : (activeFriendsMap[item.id] || [])}
               onPress={() => navigation.navigate("EventDetail", { eventId: item.id })}
+              onAddToCollection={isOrg ? () => setSelectedEventId(item.id) : undefined}
               onSave={() => {
                 dispatch({ type: "TOGGLE_SAVED_EVENT", id: item.id });
                 showToast(state.savedEventIds.includes(item.id) ? "Removed from saved" : "Saved!");
@@ -201,6 +204,15 @@ export default function DiscoverScreen({ navigation }: Props) {
         value={filters}
         onChange={setFilters}
       />
+
+      {isOrg && (
+        <AddToCollectionSheet
+          visible={selectedEventId !== null}
+          eventId={selectedEventId}
+          onClose={() => setSelectedEventId(null)}
+          onManageCollections={() => navigation.navigate("OrganizationCollections")}
+        />
+      )}
 
       <Toast message={toast.message} visible={toast.visible} />
     </View>

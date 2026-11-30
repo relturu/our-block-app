@@ -36,6 +36,14 @@ export interface Event {
   past?: boolean;
 }
 
+export interface EventCollection {
+  id: string;
+  organizationId: string;
+  title: string;
+  description: string;
+  eventIds: number[];
+}
+
 export interface Business {
   id: number;
   name: string;
@@ -121,6 +129,7 @@ export interface AppState {
   orgCategory: OrgCategory | "";
   orgBio: string;
   orgEvents: Event[];
+  orgCollections: EventCollection[];
 }
 
 export type AppAction =
@@ -152,4 +161,9 @@ export type AppAction =
   | { type: "SET_INTERESTS"; interests: string[] }
   | { type: "CREATE_EVENT"; event: Event }
   | { type: "UPDATE_EVENT"; event: Event }
-  | { type: "DELETE_EVENT"; eventId: number };
+  | { type: "DELETE_EVENT"; eventId: number }
+  | { type: "CREATE_EVENT_COLLECTION"; collection: EventCollection }
+  | { type: "UPDATE_EVENT_COLLECTION"; collection: EventCollection }
+  | { type: "DELETE_EVENT_COLLECTION"; collectionId: string }
+  | { type: "ADD_EVENT_TO_COLLECTION"; collectionId: string; eventId: number }
+  | { type: "REMOVE_EVENT_FROM_COLLECTION"; collectionId: string; eventId: number };

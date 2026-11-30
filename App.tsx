@@ -33,6 +33,8 @@ import FriendProfileScreen from "./src/screens/FriendProfileScreen";
 import OnboardingScreen from "./src/screens/OnboardingScreen";
 import MyEventsScreen from "./src/screens/MyEventsScreen";
 import CreateEditEventScreen from "./src/screens/CreateEditEventScreen";
+import OrganizationCollectionsScreen from "./src/screens/OrganizationCollectionsScreen";
+import CollectionDetailScreen from "./src/screens/CollectionDetailScreen";
 
 // ─── Navigation types ────────────────────────────────────────────────────────
 
@@ -50,6 +52,8 @@ export type RootStackParamList = {
   CommunityDetail: { communityId: number };
   FriendProfile: { friendId: string };
   CreateEditEvent: { eventId?: number };
+  OrganizationCollections: undefined;
+  CollectionDetail: { collectionId: string };
 };
 
 // ─── Navigators ──────────────────────────────────────────────────────────────
@@ -127,6 +131,8 @@ function RootNavigator() {
           <Stack.Screen name="CommunityDetail" component={CommunityDetailScreen} />
           <Stack.Screen name="FriendProfile" component={FriendProfileScreen} />
           <Stack.Screen name="CreateEditEvent" component={CreateEditEventScreen} />
+          <Stack.Screen name="OrganizationCollections" component={OrganizationCollectionsScreen} />
+          <Stack.Screen name="CollectionDetail" component={CollectionDetailScreen} />
         </>
       )}
     </Stack.Navigator>

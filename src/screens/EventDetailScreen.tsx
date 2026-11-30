@@ -16,6 +16,7 @@ import DetailActionBar from "../components/DetailActionBar";
 import AvatarStack from "../components/AvatarStack";
 import ShareSheet from "../components/ShareSheet";
 import Toast from "../components/Toast";
+import { getOrganizationId } from "../utils/organizations";
 import type { RootStackParamList } from "../../App";
 
 type Props = NativeStackScreenProps<RootStackParamList, "EventDetail">;
@@ -45,6 +46,20 @@ export default function EventDetailScreen({ route, navigation }: Props) {
   const interestedFriends = FRIEND_PROFILES.filter(
     (p) => activeFriendIds.includes(p.id) && event.friends.includes(p.name.split(" ")[0])
   );
+  const availableEventIds = new Set([...EVENTS, ...state.orgEvents].map((item) => item.id));
+  const featuredInCollections = state.orgCollections.filter((collection) =>
+    collection.eventIds.includes(event.id)
+  );
+
+  function getCollectionOrganizationName(organizationId: string): string {
+    if (organizationId === getOrganizationId(state.orgName) && state.orgName) {
+      return state.orgName;
+    }
+    return organizationId
+      .replace(/^organization:/, "")
+      .replace(/[-_]+/g, " ")
+      .replace(/\b\w/g, (letter) => letter.toUpperCase());
+  }
 
   function showToast(msg: string) {
     setToast({ visible: true, message: msg });
@@ -97,6 +112,41 @@ export default function EventDetailScreen({ route, navigation }: Props) {
 
           <Text style={styles.descTitle}>About this event</Text>
           <Text style={styles.desc}>{event.description}</Text>
+
+          {featuredInCollections.length > 0 && (
+            <View style={styles.featuredBlock}>
+              <Text style={styles.featuredTitle}>Featured in</Text>
+              {featuredInCollections.map((collection) => {
+                const eventCount = collection.eventIds.filter((id) =>
+                  availableEventIds.has(id)
+                ).length;
+                return (
+                  <TouchableOpacity
+                    key={collection.id}
+                    style={styles.featuredRow}
+                    onPress={() =>
+                      navigation.navigate("CollectionDetail", { collectionId: collection.id })
+                    }
+                    accessibilityRole="button"
+                    accessibilityLabel={`Open ${collection.title}, curated by ${getCollectionOrganizationName(collection.organizationId)}, ${eventCount} events`}
+                  >
+                    <View style={styles.featuredIcon}>
+                      <Ionicons name="albums-outline" size={17} color="#2563eb" />
+                    </View>
+                    <View style={styles.featuredInfo}>
+                      <Text style={styles.featuredCollectionName} numberOfLines={1}>
+                        {collection.title}
+                      </Text>
+                      <Text style={styles.featuredMetadata} numberOfLines={1}>
+                        {getCollectionOrganizationName(collection.organizationId)} · {eventCount} events
+                      </Text>
+                    </View>
+                    <Ionicons name="chevron-forward" size={16} color="#94a3b8" />
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          )}
 
           {state.accountType !== "organization" && interestedFriends.length > 0 && (
             <View style={styles.friendsBlock}>
@@ -254,6 +304,44 @@ const styles = StyleSheet.create({
     color: "#334155",
     lineHeight: 22,
     marginBottom: 20,
+  },
+  featuredBlock: {
+    marginBottom: 18,
+  },
+  featuredTitle: {
+    color: "#0f172a",
+    fontSize: 14,
+    fontWeight: "700",
+    marginBottom: 6,
+  },
+  featuredRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 9,
+    borderBottomWidth: 1,
+    borderBottomColor: "#f1f5f9",
+  },
+  featuredIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 9,
+    backgroundColor: "#eff6ff",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  featuredInfo: {
+    flex: 1,
+  },
+  featuredCollectionName: {
+    color: "#0f172a",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  featuredMetadata: {
+    color: "#64748b",
+    fontSize: 11,
+    marginTop: 2,
   },
   friendsBlock: {
     backgroundColor: "#eff6ff",

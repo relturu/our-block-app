@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -13,6 +13,7 @@ import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { useApp } from "../context/AppContext";
 import EventCard from "../components/EventCard";
 import EmptyState from "../components/EmptyState";
+import AddToCollectionSheet from "../components/AddToCollectionSheet";
 import type { Event } from "../types";
 import type { RootStackParamList } from "../../App";
 
@@ -22,6 +23,7 @@ interface Props { navigation: Nav; }
 export default function MyEventsScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const { state, dispatch } = useApp();
+  const [selectedEventId, setSelectedEventId] = useState<number | null>(null);
 
   function handleDelete(eventId: number) {
     dispatch({ type: "DELETE_EVENT", eventId });
@@ -30,8 +32,19 @@ export default function MyEventsScreen({ navigation }: Props) {
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <View style={styles.header}>
-        <Text style={styles.title}>My Events</Text>
-        <Text style={styles.sub}>{state.orgEvents.length} published</Text>
+        <View>
+          <Text style={styles.title}>My Events</Text>
+          <Text style={styles.sub}>{state.orgEvents.length} published</Text>
+        </View>
+        <TouchableOpacity
+          style={styles.collectionsButton}
+          onPress={() => navigation.navigate("OrganizationCollections")}
+          accessibilityRole="button"
+          accessibilityLabel="Manage collections"
+        >
+          <Ionicons name="albums-outline" size={16} color="#2563eb" />
+          <Text style={styles.collectionsButtonText}>Collections</Text>
+        </TouchableOpacity>
       </View>
 
       <FlatList
@@ -45,8 +58,7 @@ export default function MyEventsScreen({ navigation }: Props) {
               interested={false}
               activeFriends={[]}
               onPress={() => navigation.navigate("EventDetail", { eventId: item.id })}
-              onSave={() => {}}
-              onInterested={() => {}}
+              onAddToCollection={() => setSelectedEventId(item.id)}
               onEdit={() => navigation.navigate("CreateEditEvent", { eventId: item.id })}
               onDelete={() => handleDelete(item.id)}
             />
@@ -67,6 +79,13 @@ export default function MyEventsScreen({ navigation }: Props) {
       >
         <Ionicons name="add" size={28} color="#fff" />
       </TouchableOpacity>
+
+      <AddToCollectionSheet
+        visible={selectedEventId !== null}
+        eventId={selectedEventId}
+        onClose={() => setSelectedEventId(null)}
+        onManageCollections={() => navigation.navigate("OrganizationCollections")}
+      />
     </View>
   );
 }
@@ -77,12 +96,29 @@ const styles = StyleSheet.create({
     backgroundColor: "#f7f8fa",
   },
   header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: 16,
     paddingTop: 8,
     paddingBottom: 12,
     backgroundColor: "#fff",
     borderBottomWidth: 1,
     borderBottomColor: "#f1f5f9",
+  },
+  collectionsButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderRadius: 18,
+    backgroundColor: "#eff6ff",
+  },
+  collectionsButtonText: {
+    color: "#2563eb",
+    fontSize: 13,
+    fontWeight: "700",
   },
   title: {
     fontSize: 22,

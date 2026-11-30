@@ -21,6 +21,7 @@ const KEYS = {
   orgCategory: "around-org-category",
   orgBio: "around-org-bio",
   orgEvents: "around-org-events",
+  orgCollections: "around-org-collections",
 } as const;
 
 async function getItem<T>(key: string): Promise<T | null> {
@@ -63,6 +64,7 @@ export async function loadAllState() {
     orgCategory,
     orgBio,
     orgEvents,
+    orgCollections,
   ] = await Promise.all([
     getItem<boolean>(KEYS.onboarded),
     getItem<string>(KEYS.accountType),
@@ -84,6 +86,7 @@ export async function loadAllState() {
     getItem<string>(KEYS.orgCategory),
     getItem<string>(KEYS.orgBio),
     getItem<unknown[]>(KEYS.orgEvents),
+    getItem<unknown[]>(KEYS.orgCollections),
   ]);
 
   return {
@@ -107,6 +110,7 @@ export async function loadAllState() {
     orgCategory,
     orgBio,
     orgEvents,
+    orgCollections,
   };
 }
 
@@ -131,6 +135,7 @@ export async function saveState(state: {
   orgCategory: string;
   orgBio: string;
   orgEvents: unknown[];
+  orgCollections: unknown[];
 }): Promise<void> {
   await Promise.all([
     setItem(KEYS.onboarded, state.onboarded),
@@ -153,5 +158,6 @@ export async function saveState(state: {
     setItem(KEYS.orgCategory, state.orgCategory),
     setItem(KEYS.orgBio, state.orgBio),
     setItem(KEYS.orgEvents, state.orgEvents),
+    setItem(KEYS.orgCollections, state.orgCollections),
   ]);
 }

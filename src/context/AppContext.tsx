@@ -16,6 +16,7 @@ import type {
   FriendStatus,
   CommunityPost,
   Event,
+  EventCollection,
 } from "../types";
 import {
   DEFAULT_SAVED_EVENT_IDS,
@@ -58,6 +59,7 @@ const initialState: AppState = {
   orgCategory: "",
   orgBio: "",
   orgEvents: [],
+  orgCollections: [],
 };
 
 function toggle(arr: number[], id: number): number[] {
@@ -157,7 +159,57 @@ function reducer(state: AppState, action: AppAction): AppState {
       };
 
     case "DELETE_EVENT":
-      return { ...state, orgEvents: state.orgEvents.filter((e) => e.id !== action.eventId) };
+      return {
+        ...state,
+        orgEvents: state.orgEvents.filter((e) => e.id !== action.eventId),
+        orgCollections: state.orgCollections.map((collection) => ({
+          ...collection,
+          eventIds: collection.eventIds.filter((id) => id !== action.eventId),
+        })),
+      };
+
+    case "CREATE_EVENT_COLLECTION":
+      return { ...state, orgCollections: [...state.orgCollections, action.collection] };
+
+    case "UPDATE_EVENT_COLLECTION":
+      return {
+        ...state,
+        orgCollections: state.orgCollections.map((collection) =>
+          collection.id === action.collection.id ? action.collection : collection
+        ),
+      };
+
+    case "DELETE_EVENT_COLLECTION":
+      return {
+        ...state,
+        orgCollections: state.orgCollections.filter(
+          (collection) => collection.id !== action.collectionId
+        ),
+      };
+
+    case "ADD_EVENT_TO_COLLECTION":
+      return {
+        ...state,
+        orgCollections: state.orgCollections.map((collection) =>
+          collection.id === action.collectionId &&
+          !collection.eventIds.includes(action.eventId)
+            ? { ...collection, eventIds: [...collection.eventIds, action.eventId] }
+            : collection
+        ),
+      };
+
+    case "REMOVE_EVENT_FROM_COLLECTION":
+      return {
+        ...state,
+        orgCollections: state.orgCollections.map((collection) =>
+          collection.id === action.collectionId
+            ? {
+                ...collection,
+                eventIds: collection.eventIds.filter((id) => id !== action.eventId),
+              }
+            : collection
+        ),
+      };
 
     default:
       return state;
@@ -202,6 +254,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (stored.orgCategory !== null) patch.orgCategory = stored.orgCategory as OrgCategory | "";
       if (stored.orgBio !== null) patch.orgBio = stored.orgBio as string;
       if (stored.orgEvents !== null) patch.orgEvents = stored.orgEvents as Event[];
+      if (stored.orgCollections !== null) {
+        patch.orgCollections = stored.orgCollections as EventCollection[];
+      }
       dispatch({ type: "HYDRATE", payload: patch });
       hydrated.current = true;
       setIsHydrated(true);
@@ -232,6 +287,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       orgCategory: state.orgCategory,
       orgBio: state.orgBio,
       orgEvents: state.orgEvents,
+      orgCollections: state.orgCollections,
     });
   }, [state]);
 
