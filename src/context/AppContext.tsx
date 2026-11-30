@@ -25,6 +25,7 @@ import {
   DEFAULT_ATTENDED_IDS,
   DEFAULT_INTERESTED_IDS,
   DEFAULT_ORG_EVENTS,
+  buildDefaultOrgCollections,
   COMMUNITY_POSTS,
   FRIEND_PROFILES,
 } from "../data/seed";
@@ -87,6 +88,10 @@ function reducer(state: AppState, action: AppAction): AppState {
           action.accountType === "organization" && state.orgEvents.length === 0
             ? DEFAULT_ORG_EVENTS
             : state.orgEvents,
+        orgCollections:
+          action.accountType === "organization" && state.orgCollections.length === 0
+            ? buildDefaultOrgCollections(action.orgName ?? state.orgName)
+            : state.orgCollections,
       };
 
     // Back to the seed data with onboarding not completed (like a fresh install).

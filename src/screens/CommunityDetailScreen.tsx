@@ -145,7 +145,7 @@ export default function CommunityDetailScreen({ route, navigation }: Props) {
               title="No posts yet"
               subtitle="This group hasn't posted anything yet."
             />
-          ) : null
+          ) : undefined
         }
       />
     </View>

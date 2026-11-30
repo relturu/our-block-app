@@ -1,4 +1,5 @@
-import type { Event, Business, Community, CommunityPost, FriendProfile } from "../types";
+import type { Event, Business, Community, CommunityPost, FriendProfile, EventCollection } from "../types";
+import { getOrganizationId } from "../utils/organizations";
 
 const photos = {
   concert: "https://images.unsplash.com/photo-1578946956849-3b335519f039?auto=format&fit=crop&w=900&q=85",
@@ -633,7 +634,60 @@ export const DEFAULT_ORG_EVENTS: Event[] = [
     image: "https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=900&q=85",
     friends: [],
   },
+  {
+    id: 10004,
+    title: "Prototyping Night: Cardboard to Concept",
+    date: "Jul 18",
+    time: "6:00 PM",
+    location: "IDeATe Studio, Hunt Library, CMU",
+    distance: 0.3,
+    tags: ["Arts", "Technology"],
+    organizer: "Design for America — CMU",
+    description: "Turn sketches into something you can hold. We'll supply cardboard, foam, markers, and paper-prototyping kits; you bring an idea (or join a team that has one). Snacks provided.",
+    image: "https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?auto=format&fit=crop&w=900&q=85",
+    friends: [],
+  },
+  {
+    id: 10005,
+    title: "Design Your Block: Community Listening Session",
+    date: "Jul 25",
+    time: "1:00 PM",
+    location: "Carnegie Library, Lawrenceville",
+    distance: 1.9,
+    tags: ["Volunteering"],
+    organizer: "Design for America — CMU",
+    description: "Neighbors share what's working and what isn't on their block. DFA volunteers take notes, run small-group conversations, and turn what we hear into next semester's project briefs.",
+    image: "https://images.unsplash.com/photo-1517048676732-d65bc937f952?auto=format&fit=crop&w=900&q=85",
+    friends: [],
+  },
+  {
+    id: 10006,
+    title: "Portfolio Review & Mentorship Mixer",
+    date: "Aug 1",
+    time: "5:30 PM",
+    location: "Tepper Quad, CMU",
+    distance: 0.6,
+    tags: ["Technology"],
+    organizer: "Design for America — CMU",
+    description: "Get 1:1 feedback on your design portfolio from Pittsburgh UX and product designers, then stick around to meet mentors over coffee. All experience levels welcome.",
+    image: "https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=900&q=85",
+    friends: [],
+  },
 ];
+
+// Sample collection seeded when an organization finishes onboarding. Its
+// organizationId must match the org name, or the Collections screen hides it.
+export function buildDefaultOrgCollections(orgName: string): EventCollection[] {
+  return [
+    {
+      id: "sample-summer-design-series",
+      organizationId: getOrganizationId(orgName),
+      title: "Summer Design Series",
+      description: "Hands-on sessions to learn human-centered design this summer, from your first sprint to a working prototype.",
+      eventIds: [10001, 10002, 10004],
+    },
+  ];
+}
 
 export const DEFAULT_SAVED_EVENT_IDS = [1, 11, 2, 3, 12, 4];
 export const DEFAULT_BUSINESS_SAVED_IDS = [1, 2];
